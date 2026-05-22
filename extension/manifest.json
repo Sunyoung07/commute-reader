@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Commute Reader Keep",
+  "version": "0.1.0",
+  "description": "현재 탭 URL을 commute reader 큐에 한 번에 추가합니다.",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": [
+    "https://commute-reader.vercel.app/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Keep this URL"
+  }
+}

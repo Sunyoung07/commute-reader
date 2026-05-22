@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>Commute Reader Keep</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+          "Pretendard", sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        width: 300px;
+        font-size: 13px;
+        background: #ffffff;
+        color: #18181b;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #18181b;
+          color: #fafafa;
+        }
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #71717a;
+      }
+      .title {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 4px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .url {
+        font-size: 11px;
+        color: #71717a;
+        margin-bottom: 14px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      button {
+        width: 100%;
+        padding: 9px 12px;
+        border: 0;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .primary {
+        background: #18181b;
+        color: #fafafa;
+      }
+      .primary:hover:not(:disabled) {
+        background: #27272a;
+      }
+      .primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      @media (prefers-color-scheme: dark) {
+        .primary {
+          background: #fafafa;
+          color: #18181b;
+        }
+        .primary:hover:not(:disabled) {
+          background: #e4e4e7;
+        }
+      }
+      .secondary {
+        background: transparent;
+        color: #71717a;
+        border: 1px solid #e4e4e7;
+        margin-top: 8px;
+      }
+      .secondary:hover:not(:disabled) {
+        background: #fafafa;
+      }
+      @media (prefers-color-scheme: dark) {
+        .secondary {
+          border-color: #3f3f46;
+        }
+        .secondary:hover:not(:disabled) {
+          background: #27272a;
+        }
+      }
+      .message {
+        margin-top: 12px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .message.success {
+        background: #ecfdf5;
+        color: #047857;
+      }
+      .message.error {
+        background: #fef2f2;
+        color: #b91c1c;
+      }
+      .message.info {
+        background: #eff6ff;
+        color: #1d4ed8;
+      }
+      .message.warn {
+        background: #fffbeb;
+        color: #b45309;
+      }
+      @media (prefers-color-scheme: dark) {
+        .message.success {
+          background: #064e3b;
+          color: #6ee7b7;
+        }
+        .message.error {
+          background: #7f1d1d;
+          color: #fca5a5;
+        }
+        .message.info {
+          background: #1e3a8a;
+          color: #93c5fd;
+        }
+        .message.warn {
+          background: #78350f;
+          color: #fcd34d;
+        }
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>commute reader</h1>
+    <div class="title" id="title">로딩...</div>
+    <div class="url" id="url"></div>
+    <button class="primary" id="save">Keep에 추가</button>
+    <button class="secondary" id="open-web">웹 앱 열기</button>
+    <div id="message" class="message hidden"></div>
+    <script src="popup.js"></script>
+  </body>
+</html>
