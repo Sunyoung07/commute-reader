@@ -131,6 +131,27 @@
 
 **검증 (수동)**: paste → 추가 → 카드 표시 → 중복 차단 토스트 → X로 삭제 → 카운터 동기화. 사용자 확인 완료.
 
+### V2 아이디어 — 지하철 그래프 피봇 (검토 후 보류)
+
+**아이디어**: 카카오맵 주소 검색·Haversine 추정 → **한국 지하철 노선·역·환승 그래프 기반 라우팅**으로 피봇. 사용자가 출발역/도착역 선택하면 Dijkstra로 "한 번에 가는지 / 환승 N회 / 총 M분" 정확 산출.
+
+**Why**: wedge ("출퇴근 = 지하철")와 정조준. 시간 추정 정확도 ↑. "환승 1번, 23분" 같은 명확한 결과로 데모·면접 임팩트 큼.
+
+**검토 결과 (2026-05-22, D-3)**: 7~10시간 작업 → module-7 Chrome ext 또는 module-5 Reader 본격 UI 압박. 4일 안 trade-off가 명확해서 **V1 보류**.
+
+**V2 작업 계획**:
+- 데이터 source: 서울 열린데이터광장 (수도권 740역 + 환승 정보) 또는 GitHub의 정리된 한국 지하철 JSON repo
+- 그래프 빌드: 같은 호선 인접역 edge(2분/정거장) + 환승 edge(5분 기본, 역별 보정 가능)
+- 알고리즘: Dijkstra (역 ~700, edge ~1500 → 빠름)
+- UI: 역 자동완성 (기존 `AddressAutocomplete` 컴포넌트 재활용 가능)
+- 결과 표시: "X호선 N정거장 → 환승 → Y호선 M정거장 = 총 P분"
+- MiniMap: 지하철 노선 시각화 (Polyline으로 호선 경로 그리기)
+- 자동차/버스/도보 통근자는 미지원 — 페르소나(수도권 통근)와 fit 좋음
+
+**현재 V1 fallback**: 카카오 키워드 검색 자동완성 + Haversine 추정. 사용자가 시간 박스 슬라이더로 보정 가능. wedge 자체는 손상 안 됨 — 진짜 wedge는 "시간 박스 + 동적 압축률"이지 라우팅 정확도가 아님.
+
+---
+
 **다음 (module-4 — Curate, 가장 큰 모듈)**:
 1. `middleware.ts` → `proxy.ts` rename (deprecation 해소)
 2. `lib/llm/claude.ts` — Anthropic SDK 클라이언트 + `MOCK_LLM=true` 분기
@@ -143,3 +164,55 @@
 9. `components/app/curate/{RouteSelector, TimeBoxControl, CurationLoading}.tsx`
 10. **Prompt iteration via Claude Code 대화** (실제 API 호출 X) → fixture 5종 검증 → build-log 기록
 11. 수동 검증: URL 키핑 후 큐레이션 생성 → 응답 확인 (mock or real)
+
+---
+
+## 2026-05-22 — module-4 Curate 완료
+
+**의도**: 큐레이션 orchestration 코어 — keeps queue에서 FIFO N개 선택 → 본문 추출(Jina + YouTube transcript) → Claude LLM 호출(Mock B) → curation_items INSERT. 카카오 주소 자동완성 + 미니맵 시각화 추가. ANTHROPIC_API_KEY는 빈 채로 둬도 MOCK_LLM=true로 동작.
+
+**산출물 (16 파일)**:
+- `lib/llm/claude.ts` — Anthropic SDK + MOCK_LLM 분기 + Mock B 응답 (시간 박스에 따라 short/medium/long 길이 변별)
+- `lib/prompts/dynamic-compression.ts` — SYSTEM_PROMPT + buildUserPrompt + `getCompressionGuide(timeBoxMin, count)` anchor
+- `lib/fetchers/{jina, youtube, kakao-map}.ts` — 3종 외부 API 어댑터 (timeout + retry + normalize)
+- `lib/utils/distance.ts` — Haversine + 대중교통 시간 추정 (client·server 공유)
+- `lib/db/queries/{saved-routes, curations, curation-items}.ts` — 도메인 쿼리
+- `app/api/routes/duration/route.ts` — 카카오 주소 검색 + 시간 산출
+- `app/api/places/search/route.ts` — 자동완성용 키워드 검색
+- `app/api/curate/route.ts` — 큐레이션 orchestration (인증 → keep N개 → 본문 → LLM → INSERT)
+- `app/(app)/curate/{page.tsx, actions.ts}` — 페이지 + Server Actions (saveRouteAction, deleteSavedRouteAction)
+- `components/app/curate/{CurateForm, MiniMap, AddressAutocomplete}.tsx` — UI 3종
+
+**추가된 기능 (사용자 피드백)**:
+- **자동완성 검색**: 출발지/도착지 input에 카카오 키워드 검색 자동완성 (debounce 300ms, 키보드 nav 지원)
+- **미니맵 시각화**: 시간 산출 후 출발/도착 마커 + 점선 (카카오맵 JS SDK)
+- **자동 시간 산출**: 두 자동완성 결과 선택되면 client-side Haversine으로 즉시 계산 (산출 버튼 fallback)
+
+**LLM 비용 정책 적용**: MOCK_LLM=true로 개발 단계 API 호출 0. 실제 prompt iteration은 module-4 Step 2 (Claude Code 대화) 또는 module-6 배포 직전 smoke test로 미룸.
+
+**Mock 응답 (Level B)**:
+- 5분/콘텐츠 미만 → short (한 줄 핵심)
+- 5~10분 → medium (챕터별 핵심)
+- 10분 이상 → long (챕터별 + 인용 + 결론)
+- 진짜 같은 markdown shape이라 Reader UI 검증 충분
+
+**환경변수 추가**:
+- `MOCK_LLM` (server-only, dev 단계 기본 true)
+- `NEXT_PUBLIC_KAKAO_JS_KEY` (client 노출, 미니맵 SDK 임베드용)
+
+**의도적으로 보류 (V2 또는 미래 모듈)**:
+- **지하철 그래프 + Dijkstra 환승 계산** — 위 V2 메모 참조. wedge fit 강하지만 4일 압박으로 보류.
+- **Claude prompt iteration (Step 2)** — module-5 Reader 완료 후 또는 통합 검증 시점에 진행
+- **실제 API 호출 (Step 3)** — module-6 배포 직전 smoke test
+
+**Next.js 16 middleware deprecation 경고 지속**: 동작 OK, module-6 직전에 `middleware.ts` → `proxy.ts` rename.
+
+**검증 상태**: 자동완성·미니맵·전체 flow 사용자 직접 검증 부분 완료 (시간 관계상 통합 검증으로 미룸 — module-5 끝나고 한 번에).
+
+**다음 (module-5 — Reader 본격 UI)**:
+1. 카드/챕터 UI 결정 (디자인 §14 — 사용자 후속 결정)
+2. 진행도 / 남은 시간 표시 (완결감)
+3. 다 읽음 / 스킵 마킹 → `keeps.status` 업데이트 (`updateItemReadStatus` + revalidatePath)
+4. 원문 URL lock-in (이미 reader placeholder에 표시 중)
+5. 다 읽고 나면 "큐레이션 완료" 화면 + `/keep` 이동
+6. 수동 검증: `/keep` → `/curate` → `/reader/:id` → 다 읽음 마킹 → 큐 카운터 변화 확인

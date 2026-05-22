@@ -1,0 +1,158 @@
+"use client";
+/* eslint-disable react-hooks/set-state-in-effect */
+// debounce·outside-click·fetch가 본질적으로 effect-driven이므로 룰 disable.
+
+// 주소·지명 자동완성 input — debounced 검색 + 드롭다운.
+// 카카오 키워드 검색 API 활용.
+
+import { useEffect, useRef, useState } from "react";
+import { Input } from "@/components/ui/input";
+
+export type Place = {
+  lat: number;
+  lng: number;
+  address: string;
+};
+
+interface AddressAutocompleteProps {
+  id?: string;
+  value: string;
+  onChange: (val: string) => void;
+  onSelect: (place: Place) => void;
+  placeholder?: string;
+  disabled?: boolean;
+}
+
+const DEBOUNCE_MS = 300;
+const MIN_QUERY_LEN = 2;
+
+export function AddressAutocomplete({
+  id,
+  value,
+  onChange,
+  onSelect,
+  placeholder,
+  disabled,
+}: AddressAutocompleteProps) {
+  const [results, setResults] = useState<Place[]>([]);
+  const [open, setOpen] = useState(false);
+  const [highlighted, setHighlighted] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  // 사용자가 결과를 클릭으로 선택했는지 추적 — 그 직후 fetch 트리거 차단
+  const justSelectedRef = useRef(false);
+
+  useEffect(() => {
+    if (justSelectedRef.current) {
+      justSelectedRef.current = false;
+      return;
+    }
+    const trimmed = value.trim();
+    if (trimmed.length < MIN_QUERY_LEN) {
+      setResults([]);
+      setOpen(false);
+      return;
+    }
+    const handle = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const res = await fetch("/api/places/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ q: trimmed }),
+        });
+        if (!res.ok) {
+          setResults([]);
+          return;
+        }
+        const json = await res.json();
+        setResults(json.data ?? []);
+        setOpen(true);
+        setHighlighted(0);
+      } catch {
+        setResults([]);
+      } finally {
+        setLoading(false);
+      }
+    }, DEBOUNCE_MS);
+    return () => clearTimeout(handle);
+  }, [value]);
+
+  useEffect(() => {
+    const handle = (e: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handle);
+    return () => document.removeEventListener("mousedown", handle);
+  }, []);
+
+  const selectPlace = (place: Place) => {
+    justSelectedRef.current = true;
+    onChange(place.address);
+    onSelect(place);
+    setOpen(false);
+    setResults([]);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!open || results.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setHighlighted((i) => Math.min(i + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlighted((i) => Math.max(i - 1, 0));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const place = results[highlighted];
+      if (place) selectPlace(place);
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div ref={containerRef} className="relative">
+      <Input
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onFocus={() => {
+          if (results.length > 0) setOpen(true);
+        }}
+        onKeyDown={handleKeyDown}
+        placeholder={placeholder}
+        disabled={disabled}
+        autoComplete="off"
+      />
+      {open && (loading || results.length > 0) && (
+        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-md border bg-popover shadow-lg">
+          {loading && results.length === 0 ? (
+            <div className="px-3 py-2 text-sm text-muted-foreground">
+              검색 중...
+            </div>
+          ) : (
+            results.map((p, i) => (
+              <button
+                key={`${p.lat},${p.lng},${i}`}
+                type="button"
+                onClick={() => selectPlace(p)}
+                onMouseEnter={() => setHighlighted(i)}
+                className={`block w-full truncate px-3 py-2 text-left text-sm hover:bg-muted ${
+                  i === highlighted ? "bg-muted" : ""
+                }`}
+              >
+                {p.address}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
