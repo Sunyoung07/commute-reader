@@ -229,3 +229,41 @@
 4. 원문 URL lock-in (이미 reader placeholder에 표시 중)
 5. 다 읽고 나면 "큐레이션 완료" 화면 + `/keep` 이동
 6. 수동 검증: `/keep` → `/curate` → `/reader/:id` → 다 읽음 마킹 → 큐 카운터 변화 확인
+
+---
+
+## 2026-05-22 — module-6 Deploy (Vercel)
+
+**의도**: GitHub private repo 생성 + Vercel 배포 + 외부 시스템(Supabase Auth, Kakao Developer)에 production URL 등록. Next.js 16 deprecation 해소(`middleware` → `proxy`). 헤더 전역 nav 추가(사용자 발견 누락).
+
+**산출물 / 작업**:
+- `middleware.ts` → `proxy.ts` rename + `proxy` 함수 export (Next.js 16+ 규약). dev에서 일시 stale browser error 있었으나 server 동작 정상.
+- GitHub private repo 생성 (`gh repo create commute-reader --private --source=. --remote=origin --push`)
+  - URL: <https://github.com/Sunyoung07/commute-reader>
+  - 라이선스: 비공개 (과제 안내문 "" 룰 준수)
+  - 리뷰어에게는 공유 시 GitHub 핸들 회신 요청 → collaborator 초대
+- Vercel project 생성 (사용자 웹에서 진행) + env vars 7개 등록:
+  - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+  - `KAKAO_REST_API_KEY`, `NEXT_PUBLIC_KAKAO_JS_KEY`
+  - `ANTHROPIC_API_KEY` (빈 값, MOCK_LLM=true 모드)
+  - `MOCK_LLM=true`
+  - Production URL: <https://commute-reader.vercel.app>
+- Supabase Auth URL Configuration 갱신:
+  - Site URL: `https://commute-reader.vercel.app` (production 대표)
+  - Redirect URLs: `http://localhost:3001/**`, `https://commute-reader.vercel.app/**`
+- Kakao Developer 플랫폼 → Web 사이트 도메인: 두 URL 추가
+- **헤더 nav 추가** (사용자 검증 중 누락 발견): `components/app/AppNav.tsx` (client, `usePathname`으로 active highlight) + `(app)/layout.tsx` 두 줄 헤더 구조 (로고+닉네임+로그아웃 / Keep·큐레이션 nav)
+
+**발견된 함정 / 메모**:
+- Supabase Site URL은 **1개만** 설정 가능 (의도). Redirect URLs에 다중 환경 등록이 표준.
+- Vercel cold start 5~10초. 첫 진입 느림.
+- 큐레이션 처리(`/api/curate`)는 본문 fetch + LLM 호출로 10~20초 — Vercel function default timeout 10s 초과 가능성. 필요시 `vercel.json`에 `maxDuration: 60` 추가 (MOCK_LLM 모드는 빨라서 일단 OK).
+- Browser console에 일시 stale "proxy export" 에러 — server 정상 동작, hard reload로 사라짐.
+
+**LLM 비용 정책 (CLAUDE.md §10) 적용 상태**:
+- production에 `MOCK_LLM=true`로 배포 — 라이브 사용자에게도 mock 응답 (실제 콘텐츠 요약 X)
+- 진짜 ANTHROPIC_API_KEY 채움 + MOCK_LLM=false 전환은 **module-8 제출 직전 smoke test에서**
+
+**다음 (module-7 Chrome Ext or 컷 결정)**:
+- 현재 시간 남은 정도 보고 module-7 진입 또는 컷 (README에 V2 명시)
+- 컷 시: module-8(Docs+Submit) 바로

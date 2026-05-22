@@ -1,10 +1,11 @@
 // Supabase Auth session 갱신 + 쿠키 sync.
 // @supabase/ssr 가이드 권장 패턴.
+// Next.js 16+ 명명 규약: middleware → proxy (rename 완료, 동작 동일).
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let response = NextResponse.next({
     request,
   });
