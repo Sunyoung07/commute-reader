@@ -47,3 +47,52 @@
 8. `app/(app)/layout.tsx` (auth guard)
 9. `components/app/auth/{SignUpForm,SignInForm}.tsx`
 10. 수동 검증: 회원가입 → 자동 로그인 → /app 진입 → 로그아웃
+
+---
+
+## 2026-05-22 — LLM 비용 정책 결정 (module-4 진입 전 미리)
+
+**핵심**: 개발 단계는 mock + Claude Code(이 대화) 흉내, 배포 직전·prod만 실제 Anthropic API 호출. CLAUDE.md §10에 룰북 명시.
+
+**구현 약속**: `lib/llm/claude.ts` 첫 라인에 `if (MOCK_LLM === 'true') return mockResponse(input);`. `ANTHROPIC_API_KEY`는 module-4까지 빈 채로 OK, 배포(module-6) 전 사용자가 채움 + 콘솔 크레딧 충전.
+
+**예상 비용**: 전체 과제 ~$2 미만. 본인·지인 검증·리뷰어 시연 포함.
+
+---
+
+## 2026-05-22 — module-2 Auth + DB 완료
+
+**의도**: Supabase 5 테이블 + RLS + auth trigger 적용, 닉네임 + dummy email 매핑 인증 흐름 구현, 회원가입 → 자동 로그인 → /keep → 로그아웃 골든패스 검증.
+
+**산출물 (15 파일)**:
+- `supabase/migrations/0001_initial.sql` — 5 테이블 + RLS 모든 테이블 + `queued_keeps_count` helper + `handle_new_user` trigger (auth.users INSERT 시 public.users(nickname) 자동 sync)
+- `lib/db/{supabase.ts, types.ts}` — server/browser client 분리 (`@supabase/ssr`), 도메인 타입
+- `lib/auth/nickname.ts` — `validateNickname` (영문/숫자/_ 3~20자) + `nicknameToEmail` (`${nickname}@app.local`) + `emailToNickname`
+- `middleware.ts` — Supabase session 갱신 + 쿠키 sync
+- `app/(auth)/signup/{page.tsx, actions.ts}` — 회원가입 폼 + Server Action (zod validation + signUp + 자동 signIn)
+- `app/(auth)/signin/{page.tsx, actions.ts}` — 로그인 폼 + Server Action + `signOutAction`
+- `components/app/auth/{SignUpForm, SignInForm}.tsx` — React 19 `useActionState` 패턴
+- `app/(app)/layout.tsx` — auth guard (미인증 시 `/signin` redirect) + 헤더 (닉네임 + 로그아웃 버튼)
+- `app/(app)/keep/page.tsx` — placeholder (module-3에서 채움)
+- `app/page.tsx` — 인증 상태에 따라 `/keep` 또는 `/signin` redirect
+- `app/layout.tsx` — `lang="ko"`, Toaster 추가, metadata 갱신
+
+**검증 결과 (수동 골든패스 4단계 통과)**:
+1. `/` 접속 → `/signin` 자동 redirect ✅
+2. 회원가입(test_user) → `/keep`로 이동, 헤더에 닉네임 표시 ✅
+3. `/keep` placeholder 정상 ✅
+4. 로그아웃 → `/signin` redirect ✅
+
+**발견된 함정 / 메모**:
+- Supabase signUp만으로는 session 안 잡힐 수 있음 → 회원가입 직후 `signInWithPassword` 명시 호출로 자동 로그인 보장.
+- `handle_new_user` trigger에 `security definer + set search_path = public` 명시 (Postgres 보안 권장사항).
+- Next.js 16에서 `middleware.ts` → `proxy.ts`로 deprecated 경고. 동작은 그대로 OK. **module-3 시작 시 또는 module-6 배포 직전에 rename**.
+
+**다음 (module-3 — URL Keep)**:
+1. `lib/db/queries/keeps.ts` — `listQueuedKeeps`, `insertKeep`, `updateKeepStatus`, `countQueued`
+2. `lib/fetchers/jina.ts` — Jina Reader 어댑터 (title prefetch용, 5s timeout + 1 retry)
+3. `app/api/keep/route.ts` — POST(추가), GET(목록). Keep 한도 체크 + soft warning + 409 응답
+4. `app/(app)/keep/page.tsx` 본격 구현 — Server Component + 큐 목록 + 한도 인디케이터
+5. `components/app/keep/{KeepInput, KeepList, KeepLimitModal, KeepStatusCounter}.tsx`
+6. URL validation (zod) + youtube 도메인 감지로 content_type 분기
+7. 수동 검증: URL paste → keep 추가 → 큐 목록 표시 → 12개 도달 soft warning → 15개 도달 modal

@@ -228,11 +228,33 @@ docs/
  */
 ```
 
-### Iteration 워크플로
-1. `scripts/test-prompt.ts`로 콘솔에서 fixture 5종 검증 (5/15/30분 × 1/3/5개)
-2. 실패 케이스를 `docs/build-log.md`에 v1 → v2 흐름으로 기록
-3. 안정되면 `lib/prompts/`에 반영, docstring version·last verified 업데이트
-4. **코드 반영 전 콘솔 검증 30분이 코드 디버깅 5시간보다 싸다**
+### Iteration 워크플로 + LLM 비용 정책
+
+**개발 단계는 mock + Claude Code 흉내, 배포 직전만 실제 API 호출.**
+
+| 단계 | API 호출? | 방식 |
+|---|:-:|---|
+| module-1~3·5~7 (UI·DB·라우팅) | ❌ | `MOCK_LLM=true` 환경변수 → mock 응답 |
+| module-4 prompt iteration | ❌ | Claude Code(이 대화) 안에서 prompt 흉내내고 검증. 동일 sonnet-4-6 모델이라 production과 결과 거의 동일. API 크레딧 0. |
+| 배포 직전 smoke test | ✅ (1~2회) | `scripts/test-prompt.ts`로 실제 API fixture 1~2개 |
+| 배포 후 (prod) | ✅ | system prompt **prompt caching** 활성화 (Anthropic SDK), 비용 50%+ 절감 |
+
+**`lib/llm/claude.ts` 구현 요구**:
+- 첫 라인에 `if (process.env.MOCK_LLM === 'true') return mockResponse(input);`
+- mock 응답은 production과 동일 JSON shape (estimatedReadMinutes 포함)
+
+**`ANTHROPIC_API_KEY`**: module-4까지 빈 채로 OK. 배포(module-6) 직전 사용자가 채움 + Anthropic Console에서 크레딧 충전.
+
+**Prompt iteration 실제 흐름 (module-4)**:
+1. `lib/prompts/dynamic-compression.ts`에 system + user prompt template 작성
+2. 본문 fixture 3~5개 + 시간/갯수 case 5종 (5/15/30분 × 1/3/5개) 준비
+3. Claude Code(이 대화)에 "이 prompt + 본문으로 X분 분량 요약" 요청 → 결과 검증
+4. 검증 항목: ① 시간 분량 합산 ② URL lock-in ③ 한국어 ④ 환각 여부
+5. 실패 케이스를 `docs/build-log.md`에 v1→v2 흐름으로 기록
+6. 안정되면 `lib/prompts/`에 반영, docstring version·last verified 업데이트
+7. 배포 직전 1~2회 실제 API smoke test로 end-to-end 동작 확인
+
+**코드 반영 전 검증 30분이 디버깅 5시간보다 싸다.**
 
 ### 동적 압축률 instruction의 코어
 - `getCompressionGuide(timeBoxMin, count)` 함수가 anchor 결정

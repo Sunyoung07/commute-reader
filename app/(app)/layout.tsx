@@ -1,0 +1,49 @@
+// 인증 후 진입 가능한 메인 레이아웃 — auth guard 포함.
+// Plan SC: FR-01 (auth) — 미인증 시 /signin redirect.
+
+import { redirect } from "next/navigation";
+import { createSupabaseServerClient } from "@/lib/db/supabase";
+import { signOutAction } from "@/app/(auth)/signin/actions";
+import { Button } from "@/components/ui/button";
+
+export default async function AppLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/signin");
+  }
+
+  const { data: profile } = await supabase
+    .from("users")
+    .select("nickname")
+    .eq("id", user.id)
+    .single();
+
+  return (
+    <div className="min-h-screen">
+      <header className="border-b">
+        <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
+          <h2 className="font-semibold">commute reader</h2>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="text-muted-foreground">
+              {profile?.nickname ?? user.email}
+            </span>
+            <form action={signOutAction}>
+              <Button type="submit" variant="ghost" size="sm">
+                로그아웃
+              </Button>
+            </form>
+          </div>
+        </div>
+      </header>
+      <div className="mx-auto max-w-md px-4 py-6">{children}</div>
+    </div>
+  );
+}
