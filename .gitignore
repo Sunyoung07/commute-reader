@@ -32,6 +32,13 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# bkit auto-generated runtime cache (PDCA state는 commit 대상이지만 runtime은 제외)
+.bkit/runtime/
+
+# Claude Code local settings (settings.local.json은 사용자별 환경이라 제외)
+.claude/settings.local.json
 
 # vercel
 .vercel
