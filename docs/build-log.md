@@ -96,3 +96,50 @@
 5. `components/app/keep/{KeepInput, KeepList, KeepLimitModal, KeepStatusCounter}.tsx`
 6. URL validation (zod) + youtube 도메인 감지로 content_type 분기
 7. 수동 검증: URL paste → keep 추가 → 큐 목록 표시 → 12개 도달 soft warning → 15개 도달 modal
+
+---
+
+## 2026-05-22 — module-3 URL Keep 완료
+
+**의도**: URL 키핑 큐 + 한도 정책 + 기본 CRUD + 모바일 친화 UI. Jina title prefetch는 module-4로 미룸 (V1에선 title=null + hostname fallback).
+
+**산출물 (10 파일)**:
+- `lib/utils/url.ts` — `isValidHttpUrl`, `detectContentType` (YouTube 호스트 감지), `getHostname`
+- `lib/db/queries/keeps.ts` — `listQueuedKeeps`, `countQueued`, `findQueuedByUrl`(중복 체크), `insertKeep`, `updateKeepStatus`(user_id 명시 추가)
+- `app/api/keep/route.ts` — POST(zod validate → 한도 → 중복 → INSERT) / GET(queued 목록). HTTP 201/200/409 분기. softWarning·hardLimit·count 응답
+- `app/(app)/keep/page.tsx` 본격 — Server Component + `Promise.all`로 keeps+count 병렬 fetch
+- `app/(app)/keep/actions.ts` — `removeKeepAction` (soft delete via status='skipped' + revalidatePath)
+- `app/(app)/curate/page.tsx` — module-4 placeholder (KeepLimitModal CTA target)
+- `components/app/keep/KeepInput.tsx` — fetch → 응답 분기 (409 modal / DUPLICATE info / 일반 success / soft warning)
+- `components/app/keep/KeepList.tsx` — title null이면 hostname fallback, YouTube/글 뱃지, 원문 링크
+- `components/app/keep/KeepStatusCounter.tsx` — count/15 표시, 12+ 노란색, 15+ 빨간색
+- `components/app/keep/KeepLimitModal.tsx` — "지금 큐레이션 시작" CTA 우선 (archive 보조)
+- `components/app/keep/KeepDeleteButton.tsx` — X 버튼 (lucide-react), useTransition + toast
+
+**추가된 정책 (사용자 피드백 반영)**:
+- **중복 URL 차단**: `findQueuedByUrl`로 queued 상태에 같은 URL 있으면 `DUPLICATE_KEEP` (409). archived/skipped는 다시 추가 허용 (재독 의도). toast.info로 부드럽게.
+- **사용자 임의 삭제**: 카드 우측 X 버튼 → `removeKeepAction` → status='skipped' soft delete. row는 남기되 큐에서 빠짐. 다 읽음(archived)과 의미 구분.
+
+**`errors.ts` 확장**: `DUPLICATE_KEEP` (409) 추가.
+
+**의도적으로 미룬 것 (V2 or 추후 모듈)**:
+- Jina title prefetch — module-4 본문 추출 시점에 함께 처리
+- DB partial unique index — 1인 사용엔 application 레벨 체크로 충분. 동시성 이슈 발견 시 0002 마이그레이션
+- Undo 토스트·일괄 삭제 — V2
+
+**Next.js 16 middleware deprecation**: 여전히 경고 출력 중. 동작 OK. **module-6 배포 직전에 `middleware.ts` → `proxy.ts` rename**.
+
+**검증 (수동)**: paste → 추가 → 카드 표시 → 중복 차단 토스트 → X로 삭제 → 카운터 동기화. 사용자 확인 완료.
+
+**다음 (module-4 — Curate, 가장 큰 모듈)**:
+1. `middleware.ts` → `proxy.ts` rename (deprecation 해소)
+2. `lib/llm/claude.ts` — Anthropic SDK 클라이언트 + `MOCK_LLM=true` 분기
+3. `lib/prompts/dynamic-compression.ts` — system + user prompt template + `getCompressionGuide(timeBoxMin, count)` anchor 함수
+4. `lib/fetchers/{jina,youtube,kakao-map}.ts` — 외부 API 어댑터 3종 (각 timeout + retry + normalize)
+5. `lib/db/queries/{saved-routes,curations,curation-items}.ts`
+6. `app/api/routes/duration/route.ts` — 카카오맵 길찾기
+7. `app/api/curate/route.ts` — 큐레이션 생성 (orchestration)
+8. `app/(app)/curate/page.tsx` 본격 — 즐겨찾기 + 시간 박스 슬라이더 + 콘텐츠 갯수
+9. `components/app/curate/{RouteSelector, TimeBoxControl, CurationLoading}.tsx`
+10. **Prompt iteration via Claude Code 대화** (실제 API 호출 X) → fixture 5종 검증 → build-log 기록
+11. 수동 검증: URL 키핑 후 큐레이션 생성 → 응답 확인 (mock or real)
