@@ -5,10 +5,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/db/supabase";
-import {
-  listQueuedKeeps,
-  updateKeepStatus,
-} from "@/lib/db/queries/keeps";
+import { listQueuedKeeps } from "@/lib/db/queries/keeps";
 import { insertCuration } from "@/lib/db/queries/curations";
 import { insertCurationItems } from "@/lib/db/queries/curation-items";
 import {
@@ -89,35 +86,47 @@ export async function POST(request: Request) {
       );
     }
 
-    // 본문 추출 (병렬). 실패는 status='failed'로 마킹 후 제외.
-    const contentsResults = await Promise.all(
-      targetKeeps.map(async (k): Promise<CurationContent | null> => {
+    // 본문 추출 (병렬). 실패는 큐에 그대로 남기고 (status='queued' 유지)
+    // 이번 큐레이션에서만 skip. 사용자가 /keep에서 직접 처리 가능.
+    type ExtractResult =
+      | { ok: true; content: CurationContent }
+      | { ok: false; url: string; reason: string };
+    const contentsResults: ExtractResult[] = await Promise.all(
+      targetKeeps.map(async (k): Promise<ExtractResult> => {
         try {
           const result =
             k.content_type === "youtube"
               ? await fetchYouTubeTranscript(k.url)
               : await fetchJinaReader(k.url);
           return {
-            keep_id: k.id,
-            url: k.url,
-            title: k.title ?? result.title,
-            body: result.content.slice(0, BODY_CLIP_CHARS),
+            ok: true,
+            content: {
+              keep_id: k.id,
+              url: k.url,
+              title: k.title ?? result.title,
+              body: result.content.slice(0, BODY_CLIP_CHARS),
+            },
           };
         } catch (err) {
-          console.warn(`[curate] keep ${k.id} 본문 추출 실패:`, err);
-          await updateKeepStatus(k.id, user.id, "failed").catch(() => {});
-          return null;
+          const reason = err instanceof Error ? err.message : "알 수 없는 오류";
+          console.warn(`[curate] keep ${k.id} (${k.url}) 본문 추출 실패: ${reason}`);
+          return { ok: false, url: k.url, reason };
         }
       })
     );
 
-    const validContents = contentsResults.filter(
-      (c): c is CurationContent => c !== null
-    );
+    const validContents = contentsResults
+      .filter((r): r is Extract<ExtractResult, { ok: true }> => r.ok)
+      .map((r) => r.content);
+    const failedItems = contentsResults
+      .filter((r): r is Extract<ExtractResult, { ok: false }> => !r.ok)
+      .map((r) => ({ url: r.url, reason: r.reason }));
+
     if (validContents.length === 0) {
       throw new AppError(
         "EMPTY_QUEUE",
-        "선택된 콘텐츠 본문 추출에 모두 실패했어요. 다른 URL로 다시 시도해주세요."
+        "선택된 콘텐츠 본문 추출에 모두 실패했어요. 다른 URL로 다시 시도해주세요.",
+        { details: { failed: failedItems } }
       );
     }
 
@@ -164,6 +173,9 @@ export async function POST(request: Request) {
         data: {
           id: curation.id,
           item_count: llmResult.items.length,
+          requested_count: targetKeeps.length,
+          failed_count: failedItems.length,
+          failed_urls: failedItems.map((f) => f.url),
         },
       },
       { status: 201 }

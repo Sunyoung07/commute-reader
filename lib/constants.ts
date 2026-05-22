@@ -16,8 +16,9 @@ export const CLAUDE_MODEL_DEFAULT = "claude-sonnet-4-6";
 export const CLAUDE_MAX_TOKENS = 4096;
 
 // Design Ref: §6.2 — 외부 API 어댑터 timeout 정책
+// Jina 5→10s 증가 (일부 콘텐츠 사이트가 5s로는 부족, 1개만 들어가는 이슈 발생)
 export const FETCHER_TIMEOUT_MS = {
-  jina: 5_000,
+  jina: 10_000,
   kakao: 5_000,
   youtube: 8_000,
   claude: 60_000,

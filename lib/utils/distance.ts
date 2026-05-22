@@ -21,8 +21,9 @@ export function haversineKm(a: LatLng, b: LatLng): number {
 
 /**
  * 도시 대중교통 추정 시간 (분).
- * 평균 20km/h + 환승·대기 +5분. 최소 5분.
+ * V1 공식: 25km/h(지하철 평균에 가깝게) + 환승·대기 +3분 (보수적). 최소 5분.
+ * V2 계획: 서울 열린데이터광장 / GitHub 지하철 그래프 JSON으로 진짜 라우팅 (build-log V2 메모).
  */
 export function estimateTransitMinutes(km: number): number {
-  return Math.max(5, Math.round((km / 20) * 60 + 5));
+  return Math.max(5, Math.round((km / 25) * 60 + 3));
 }

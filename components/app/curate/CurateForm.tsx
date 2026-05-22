@@ -172,8 +172,15 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
           toast.error(json?.error?.message ?? "큐레이션 실패");
           return;
         }
-        toast.success("큐레이션을 생성했어요.");
-        router.push(`/reader/${json.data.id}`);
+        const { id, item_count, requested_count, failed_count } = json.data;
+        if (failed_count > 0) {
+          toast.warning(
+            `${requested_count}개 중 ${failed_count}개는 본문 추출 실패로 제외됐어요. ${item_count}개로 큐레이션 진행합니다.`
+          );
+        } else {
+          toast.success("큐레이션을 생성했어요.");
+        }
+        router.push(`/reader/${id}`);
       } catch (err) {
         console.error(err);
         toast.error("네트워크 오류");
