@@ -17,6 +17,7 @@ import {
   CURATION_MAX_TIME_BOX,
   CURATION_MIN_CONTENT_COUNT,
   CURATION_MIN_TIME_BOX,
+  MAX_MIN_PER_CARD,
 } from "@/lib/constants";
 import { estimateTransitMinutes, haversineKm } from "@/lib/utils/distance";
 import {
@@ -376,6 +377,36 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
           </p>
         </div>
       </section>
+
+      {(() => {
+        const perCardMin = timeBox / Math.max(1, count);
+        if (perCardMin <= MAX_MIN_PER_CARD) return null;
+        const recommendedCount = Math.min(
+          Math.ceil(timeBox / MAX_MIN_PER_CARD),
+          CURATION_MAX_CONTENT_COUNT,
+          queueCount
+        );
+        const recommendedTimeBox = count * MAX_MIN_PER_CARD;
+        const utilization = Math.round(
+          ((count * MAX_MIN_PER_CARD) / timeBox) * 100
+        );
+        return (
+          <div className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950">
+            <p className="font-medium text-amber-900 dark:text-amber-200">
+              ⚠️ 박스에 비해 콘텐츠가 적어요
+            </p>
+            <p className="text-amber-800 dark:text-amber-300">
+              요약은 속도감이 핵심이라 카드당 최대 {MAX_MIN_PER_CARD}분으로
+              제한해요. 지금 설정이면 박스의 약{" "}
+              <strong>{utilization}%</strong>만 활용돼요.
+            </p>
+            <p className="text-amber-700 dark:text-amber-400">
+              추천: 콘텐츠를 <strong>{recommendedCount}개</strong>로 늘리거나,
+              시간을 <strong>{recommendedTimeBox}분</strong>으로 줄여보세요.
+            </p>
+          </div>
+        );
+      })()}
 
       <Button
         type="button"

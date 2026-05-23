@@ -267,3 +267,56 @@
 **다음 (module-7 Chrome Ext or 컷 결정)**:
 - 현재 시간 남은 정도 보고 module-7 진입 또는 컷 (README에 V2 명시)
 - 컷 시: module-8(Docs+Submit) 바로
+
+---
+
+## 2026-05-22 ~ 24 — module-4 Step 2 (Prompt iteration v1→v7) + wedge upper bound
+
+**의도**: module-4에서 보류했던 prompt iteration (CLAUDE.md §10) 수행. 실제 fixture 5개로 wedge "**시간이 콘텐츠 깊이를 결정한다**" 동작 검증 + 사용자 피드백 기반 정교화.
+
+**Iteration 흐름**:
+
+| 버전 | 시점 | 변경 | 계기 |
+|---|---|---|---|
+| v0.1 | module-4 초안 | 시간 박스만 명시 | (검증 미수행) |
+| v0.2 | 5/22 | 분당 350자 한국어 묵독 anchor 주입 (system + guide + user + 검증 체크리스트 4군데) | F2 시뮬레이션 75자가 1.67분 분량 → 사용자 "너무 짧음" |
+| v0.3 | 5/22 | 분당 **590자** 학술 base 적용 (대한안과학회 JKOS 2016, 202 WPM × 2.9자/어절) | v2도 짧다는 피드백 → 딥리서치로 **변환 오류 발견** (1차 조사 "1어절≈1.5자" 가정, 실제 학술 자료 "1어절≈2.9자") |
+| v0.6 | 5/24 | 분당 **750자** 학습된 reader 보정 (학술 평균 + 0.65σ, 1.27배) | v3 시뮬레이션 직접 읽고 "1.1~1.2배면 좋겠다" → 1.1배(650) 부족 → 1.27배(750) |
+| v0.7 | 5/24 | **per/card 7분 cap** (wedge upper bound) + `CURATION_MAX_TIME_BOX` 180→30분 + UI 안내 메시지 | "15분도 길다, 원문 읽지" → wedge는 단조 증가 아닌 **bell curve**라는 통찰 |
+
+**산출물**:
+- `lib/prompts/dynamic-compression.ts` v0.1 → v0.7
+- `lib/constants.ts` — `MAX_MIN_PER_CARD=7`, `CURATION_MAX_TIME_BOX=30`, `CLAUDE_MAX_TOKENS=16384`
+- `components/app/curate/CurateForm.tsx` — per/card cap 초과 시 amber helper text (활용도·추천 갯수·추천 박스 자동 계산)
+- `docs/03-analysis/prompt-wedge-verification.md` — 5종 fixture matrix 검증 보고서 + §10 v3→v6 iteration history
+- `docs/03-analysis/prompt-wedge-time-box-matrix.md` — F2+F3 × 10개 박스 풀 시뮬레이션 + saturation 분석
+
+**학술 anchor 근거**:
+- 대한안과학회 JKOS 2016, "한국어 읽기 속도 측정 애플리케이션": iPad 40cm 거리, 정상시력 25~50세 성인 묵독 평균 **202.3 ± 88.4 WPM**
+- WPM → 자수 변환: 문장 평균 18.9자 / 6.5어절 = **1어절 ≈ 2.9자** → 202 × 2.9 ≈ 590자/분
+- v0.6 보정: 학습된 reader (디자이너 + CS 복수전공)는 평균 +0.65σ 위치 가정 → 750자/분 (학술 분포 안)
+- 출처: https://www.jkos.org/upload/pdf/JKOS057-04-17.pdf
+
+**wedge re-definition (v0.7 핵심 통찰)**:
+- v0.6까지: wedge "시간 → 깊이"는 단조 증가
+- v0.7: wedge는 **bell curve** — 너무 짧으면 underuse, 너무 길면 over-saturation
+- 2차 anchor 도입: per/card 7분 cap (사용자가 "원문 읽지" 판단하는 지점 회피)
+- 전체 박스 max 180→30분 (per/card 7 × count 5 = 35분이 진짜 meaningful max)
+
+**검증 방식**:
+- 실제 API 호출 0회 (사용자 결정: 비용 회피, simulation만)
+- Claude Code 대화 (Opus 4.7) 안에서 prompt 흉내 검증
+- 5종 fixture matrix (A·B·C·D·E) + 10개 시간 박스 매트릭스 (F2+F3) 풀 시뮬레이션
+- 한계: production은 sonnet-4-6이라 한국어 산문 호흡·결의 미세 차이는 배포 후 확인 필요
+
+**의도적으로 보류 (V2)**:
+- **Reader 페이지 이탈 confirm dialog** (5/24 QA 중 발견) — 현재 사용자가 다 읽음/스킵 마킹 안 하고 페이지 떠나도 허들 없음. 큐레이션 진행 상황 잃거나 status 갱신 안 됨. V2에서 `beforeunload` event 또는 in-app confirm modal 도입.
+- 콘텐츠 type별 다른 cap (text 5분 / youtube 7분 등)
+- 본문 자수 metadata 활용 (`keeps.body_chars` column 추가, wedge value metric)
+- 적응형 max time box (count별 동적 cap)
+- 본문 chunking (F5 같은 42분 영상 transcript 21K자 대비)
+
+**다음 (module-8 잔여)**:
+- README 최종 정리 (사용자 본인 작업)
+- One Pager 정리 (사용자 본인 작업)
+- 공유 (사용자 본인)
