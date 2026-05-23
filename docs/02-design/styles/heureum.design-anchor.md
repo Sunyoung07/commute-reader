@@ -1,0 +1,296 @@
+# Heureum Design Anchor — commute-reader-mvp
+
+> **출처**: claude.ai/design 핸드오프 번들 v3 (2026-05-23 작성, 2026-05-24 anchor 잠금)
+> **적용 범위**: V1 MVP (제출 마감 2026-05-25 23:55). V2 항목은 명시적으로 표시.
+> **목적**: 토큰·컴포넌트·카피·인터랙션을 한 곳에 못 박아 디자인 디벨롭과 미래 참조의 single source of truth.
+
+---
+
+## 1. Identity
+
+> **흐름 / Heureum**
+>
+> 출퇴근·이동 시간 동안 쌓아둔 콘텐츠를 **가볍게 비워내는** 모바일 서비스.
+
+## 2. Mental Model (깨지면 product가 아님)
+
+> **시간이 콘텐츠 깊이를 결정한다.**
+
+## 3. Emotional Core
+
+**살릴 것**
+- 경쾌한 · 가벼운 · 빠른 · 흐르는 · 통과하는
+- 부담을 비워내는 후련함
+- 출퇴근의 grey함을 살짝 밝히는 작은 즐거움
+
+**피해야 할 톤 (No-Go)**
+- ❌ 정적·차분·명상적·도서관적
+- ❌ Notion/Linear 같은 진지한 productivity
+- ❌ 책·북마크·펜 같은 read-later 클리셰
+- ❌ AI generic look (보라 그라데이션, sparkle)
+- ❌ 무겁고 정돈된 카드 dashboard
+
+**레퍼런스 톤**: 토스 · 스포티파이 모바일 · 당근 · 카카오뱅크
+
+## 4. 시각 메타포
+
+**선택 1 — 지하철 트랙 / 흐름**
+
+콘텐츠가 정거장처럼 지나간다. 진행도 = 트랙 위 playhead가 정거장을 통과.
+
+보조 메타포: **비워내기** (완료 화면 한정 — 큐 카운트 감소, 점선으로 빠진 자리)
+
+> "지하철처럼 콘텐츠가 한 칸씩 지나가는 느낌. 차창 밖 풍경처럼 콘텐츠가 흘러감."
+
+---
+
+## 5. 컬러 토큰 (V1 = tangerine 팔레트 1종)
+
+### 5.1 Mode (light 우선)
+```css
+--cream:         #F5F1E6;   /* 배경 (따뜻한 크림) */
+--paper:         #FBF8EF;   /* 카드 */
+--ink:           #1A1816;   /* 본문 (그래파이트) */
+--ink2:          #3D3833;   /* 보조 텍스트 */
+--muted:         #8C857B;   /* 캡션 */
+--line:          #E5DDC9;   /* 보더 */
+--shadow-strong: rgba(26,24,22,0.18);
+```
+
+### 5.2 Accent (tangerine)
+```css
+--tang:      #FF5A1F;   /* 주요 액센트 (CTA·하이라이트·강조) */
+--tang-soft: #FFE7DC;   /* 액센트 배경 (하이라이트 형광펜, soft chip) */
+--moss:      #1F4A3A;   /* 보조 deep (출처 dot 보조용) */
+--moss-soft: #D8E3DA;
+```
+
+### 5.3 V2 (skip 항목)
+- 4 multi-palette (citrus / coral / vivid) — Tweaks 패널은 시안용 데모,  과제 범위 밖
+- **다크 모드** — light 우선, dark 토큰 정의는 해두되 UI 토글은 V2
+
+### 5.4 shadcn 매핑 (globals.css에서 교체)
+| shadcn 토큰 | Heureum 값 |
+|---|---|
+| `--background` | `cream` |
+| `--foreground` | `ink` |
+| `--card` | `paper` |
+| `--card-foreground` | `ink` |
+| `--primary` | `ink` (검정 CTA 유지) |
+| `--primary-foreground` | `paper` |
+| `--secondary` | `tang-soft` |
+| `--accent` | `tang` |
+| `--accent-foreground` | `paper` |
+| `--muted` | `paper` |
+| `--muted-foreground` | `muted` |
+| `--border` | `line` |
+| `--input` | `line` |
+| `--ring` | `tang` |
+| `--radius` | `0.875rem` (시안의 카드 radius 16~22px 평균) |
+
+---
+
+## 6. 타이포
+
+```
+font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+```
+
+- 로드: `next/font/local` 또는 `pretendard` npm 패키지 (CDN 의존 X — 안정성)
+- 패키지 권장: `pretendard` (variable font, subset 가능)
+- 적용: `app/layout.tsx`에서 root에 적용 + html `lang="ko"`
+
+### 위계
+| 용도 | 크기 | weight | letter-spacing |
+|---|---|---|---|
+| Hero (완료 "후련하죠?") | 44px | 700 | -1.5 |
+| H1 (페이지 헤드라인) | 25px | 700 | -0.5 |
+| H2 (카드 헤더) | 23px | 700 | -0.5 |
+| TL;DR body | 17px | 600 | -0.3 |
+| Body | 15px | 500~600 | -0.2 |
+| Meta | 12~13px | 500 | 0 |
+| Caption | 10~11px | 700 | 0.9 (uppercase) |
+
+`textWrap: 'balance'`는 헤드라인급에 적용.
+
+---
+
+## 7. 핵심 컴포넌트 (V1 신규)
+
+### 7.1 `<Track>` — 지하철 트랙
+**위치**: `components/app/heureum/Track.tsx`
+**Props**: `{ items: number; current: number; height?: number }`
+- 가로 라인 + 정거장 점 (items 수만큼 균등 배치)
+- `current` < items: 진행 중 (탠저린 라인 + current dot 강조 ring)
+- `current` >= items: 완료 (전체 트랙 탠저린)
+- 0.4s cubic-bezier `(.2,.7,.3,1)` transition
+- **사용처**: 02 리딩 상단 진행도, 01 세션 설정 카운터 시각화, 04 완료 상단
+
+### 7.2 `<SourceDot>` — 출처 dot (favicon 하이브리드)
+**위치**: `components/app/heureum/SourceDot.tsx`
+**Props**: `{ url: string; contentType: 'text' | 'youtube'; size?: number }`
+- youtube → 빨간 ▶ 글리프 (브랜드 컬러)
+- 일반 URL → `https://www.google.com/s2/favicons?domain=${host}&sz=64`
+- favicon 로드 실패 → ↗ 글리프 (tang 배경, fallback)
+- 원형 컨테이너 (`--paper` 배경 + `--line` border)로 시안 톤 유지
+- **사용처**: 03 홈 큐 리스트, 02 리딩 카드 헤더, 01 세션 설정 큐 미리보기
+
+### 7.3 `<CarriageRow>` — 큐 카드
+**위치**: `components/app/heureum/CarriageRow.tsx` (또는 KeepList 내부에 흡수)
+- SourceDot + title + 압축률 바 (시각적 다이어그램) + 자수
+- 압축률 따라 막대 줄어드는 시각 표현
+
+### 7.4 보조 유틸
+- `lib/utils/source-from-url.ts` — URL → favicon URL 변환 + youtube 판별
+- (선택) `lib/utils/tier-from-time.ts` — 시간/콘텐츠당 분 → tier 라벨 ("한 입 크기"·"핵심만"·"훑어보기")
+
+---
+
+## 8. 마이크로 인터랙션 (globals.css `@keyframes`)
+
+```css
+@keyframes heureumPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.85); }
+}
+@keyframes heureumResultPulse {
+  0%   { transform: scale(0.98); opacity: 0.85; }
+  60%  { transform: scale(1.012); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes heureumRowPulse {
+  0%   { background-color: var(--tang-soft); }
+  100% { background-color: transparent; }
+}
+```
+
+**사용 가이드**
+- `heureumPulse 1.4s infinite` — 실시간 dot (Track current, 리딩 상단 시계)
+- `heureumResultPulse .35s ease-out` — 슬라이더·입력 변경 시 결과 카드
+- `heureumRowPulse .35s ease-out` — 큐 미리보기 카드 갱신
+
+**화면 전환 (V2 가능, V1은 정적)**
+- 01 → 02: 트랙 좌→우 흐름 + 첫 정거장 채워짐
+- 02 → 02(다음): 본문 가로 슬라이드 + 차창 흐림 효과
+- 03 → 01: "그대로 시작" = 01 한순간 미리보기 후 진입
+- 04 진입: 큐 점 12개 → 좌측 3개 점선으로 0.4s 모션
+
+---
+
+## 9. 카피 사전 (Step 4에서 일괄 적용)
+
+| 현재 코드 | → | Heureum |
+|---|---|---|
+| "큐레이션 시작" / "큐레이션 만들기" | → | **비우러 가기** |
+| "큐레이션 만드는 중..." | → | **정거장 준비 중...** |
+| "큐레이션 완료" | → | **후련하죠?** |
+| "다 읽음" | → | **비우기** (개별) / **다음 정거장 →** (CTA) |
+| "스킵" | → | **건너뛰기** (또는 그대로) |
+| "다시 큐레이션" | → | **한 개 더 →** / **다음 흐름** |
+| "Keep으로 돌아가기" | → | **오늘은 여기까지** |
+| "남은 N분" | → | **N분 남음** (시각: 빨간 dot + pulse) |
+| "X / N 카드" | → | **X / N 정거장** |
+| "URL 추가" / "큐에 추가" | → | **키핑** (그대로 유지 가능) |
+| (큐레이션 폼 헤더) | → | **오늘, 얼마나 비워볼까요?** |
+| (큐 상태) | → | **N개가 쌓여 있어요. 이번 출근길에 가볍게?** |
+| (큐레이션 완료 hero) | → | **방금 비웠어요** / **후련하죠?** |
+| (큐 한도 도달 모달) | → | **큐가 가득 찼어요. 비우러 갈까요?** |
+
+**한글 톤 룰**
+- 존댓말 (-요체)
+- 친근하지만 호들갑 X
+- 명령형 대신 청유형 ("비울까요?" / "비우러 가기")
+- 의문문 활용 ("후련하죠?" — 닫힌 질문)
+
+---
+
+## 10. 화면별 적용 가이드
+
+### 10.1 세션 설정 (`/curate`)
+- **현재**: CurateForm (즐겨찾기 리스트 + 자유 입력 + 시간/갯수 슬라이더)
+- **차용**:
+  - 상단 헤드라인: "오늘, 얼마나 비워볼까요?" + 시간대 컨텍스트
+  - preset 칩 (saved_routes 1탭) — 시안의 출근길/퇴근길 UI
+  - 자동 시간 pill (검정 배경 + 흰 글씨 "약 35분")
+  - 콘텐츠 카운터 + 시스템 추천 뱃지
+  - 결과 인디케이터 (검정 카드 + tier 라벨 + 압축률 + 실시간 dot)
+  - 큐 미리보기 (CarriageRow)
+  - CTA "비우러 가기 → 약 N분 · M개"
+- **3c 결정 보류**: 진화 (preset 칩만 추가) vs 재설계
+
+### 10.2 리딩 (`/reader/[id]`)
+- **현재**: 모든 카드 세로 스크롤 + react-markdown + prose CSS + ReaderProgress (1px bar)
+- **차용**:
+  - ReaderProgress → `<Track>` 교체 (정거장 dot)
+  - 상단 "X분 남음" + 빨간 pulse dot
+  - 각 카드 헤더: SourceDot + origin meta + 압축 strip ("8,400자 → 2,100자 · 75%")
+  - **markdown 출력 구조 분기** (prompt 단):
+    - <3분/콘텐츠: flat 1~2문단 (현재 그대로)
+    - 3~7분/콘텐츠: `### TL;DR` + `1./2./3.` 핵심 + `>` 인용 1개
+    - 7분+/콘텐츠: 위 + 섹션 헤더
+  - prose CSS 커스터마이즈: h3는 TL;DR 라벨처럼, blockquote는 좌측 탠저린 바
+  - CTA "다음 정거장 →" / 마지막 카드는 "마지막 정거장"
+- **V2**: carriage 형태 (한 화면 한 정거장 + 가로 swipe), 다음 정거장 prefetch
+
+### 10.3 홈 / 큐 (`/keep`)
+- **현재**: KeepInput + KeepList + KeepStatusCounter + KeepLimitModal
+- **차용** (낮은 우선순위):
+  - 헤드라인: "N개가 쌓여 있어요. 이번 출근길에 가볍게?"
+  - 큐 리스트에 SourceDot 적용
+  - 빈 큐 일러스트 (V2)
+  - 추천 흐름 카드 (V2 — saved_routes + 자동 추천 알고리즘 필요)
+
+### 10.4 완료 (`/reader/[id]` 종료 시)
+- **현재**: 🎉 + "큐레이션 완료" + 완독률 + 버튼 2개
+- **차용**:
+  - 상단 완료 Track (모든 정거장 통과)
+  - 헤드라인: "방금 비웠어요" + Hero "후련하죠?" (44px)
+  - 큐 변화 박스: `12 → 9` (전후 카운트, 큰 숫자, 점선 dot 12개 중 비워진 3개)
+  - 세션 통계 셀 (X분 · N개 · 머리를 통과 N자)
+  - CTA "오늘은 여기까지" / "한 개 더 →"
+- **V2**: 주간 차트 (잉크 배경 hero, 데이터 부재로 V1 skip)
+
+---
+
+## 11. V1 범위 vs V2
+
+### V1 (이번 디벨롭)
+- ✅ Tangerine 1팔레트, light mode
+- ✅ Pretendard 적용
+- ✅ Track 컴포넌트 + SourceDot (favicon 하이브리드)
+- ✅ Reader markdown 구조 분기 (prompt 가이드)
+- ✅ 완료 화면 큐 변화 시각화
+- ✅ 카피 톤 통일
+- ✅ Keep 추가 시 title fetch (OpenGraph + YouTube oEmbed) — 시안의 진짜 콘텐츠 제목 표시 재현
+- 🟡 세션 설정 preset 칩 (3c 결정 보류)
+
+### V2 (skip)
+- ❌ Multi-palette (citrus/coral/vivid)
+- ❌ Dark mode UI 토글
+- ❌ 무드 자동 전환 (출근/퇴근/주말 컨텍스트)
+- ❌ 6종 SourceDot (slack/카톡/메일 — 데이터 부재)
+- ❌ Carriage 형태 Reader (한 화면 한 정거장 + 가로 swipe)
+- ❌ 홈 추천 흐름 카드 (자동 추천 알고리즘 필요)
+- ❌ 주간 차트 (통계 데이터 부재)
+- ❌ 화면 전환 애니메이션 (Framer Motion 비용)
+
+---
+
+## 12. 출처 (Provenance)
+
+- **번들 위치**: `/tmp/design/test/` (claude.ai/design 핸드오프, 임시 디렉토리)
+- **chat1.md** — 사용자 의도·iteration 기록 (3 라운드: v1 첫시안 → v2 6개 보완 → v3 세션설정 재설계)
+- **screens.jsx** (1155 lines) — 4 화면 React 구현 (SessionSetup / ReadingScreen / HomeScreen / DoneScreen)
+- **heureum-theme.jsx** (88 lines) — palette / mood / mode 시스템 정의
+- **index.html** (307 lines) — Pretendard CDN + 3 keyframes + designer note
+- **본 anchor 작성**: 2026-05-24 (Claude Code 디벨롭 세션)
+- **잠금 시점 product 상태**: bkit PDCA `do` phase, modulesCompleted = [module-1..7]
+
+---
+
+## 13. 변경 로그
+
+| 날짜 | 변경 |
+|---|---|
+| 2026-05-24 | v1.0 작성. 시안 핸드오프 번들 v3 기준 anchor 잠금. |
+| 2026-05-24 | v1.1 — V1 범위에 "Keep title fetch" 추가 (lib/fetchers/og-title.ts 구현 완료). |

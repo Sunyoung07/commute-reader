@@ -320,3 +320,35 @@
 - README 최종 정리 (사용자 본인 작업)
 - One Pager 정리 (사용자 본인 작업)
 - 공유 (사용자 본인)
+
+---
+
+## 2026-05-24 · 디자인 디벨롭 kick-off (별 트랙)
+
+**의도**:
+module-1~7로 기능은 다 동작하지만 UI는 shadcn 무채색 디폴트 상태. 4일 과제의 리뷰어 핵심 기준이 "사용자에게 의미 있는 경험"이라 product 정체성이 한눈에 전달되는 UI 톤을 입혀야 함. module-8 (다른 세션의 prompt anchor 작업)과 병렬 트랙으로 디자인 디벨롭.
+
+**접근**:
+1. claude.ai/design 핸드오프 번들로 디자인 시스템 정체성 외부 검증 (3 라운드 iteration)
+   - 메타포: **지하철 트랙 / 흐름** (단일 선택)
+   - 컬러: 크림(#F5F1E6) + 잉크(#1A1816) + 탠저린(#FF5A1F) + 모스(#1F4A3A)
+   - 폰트: Pretendard
+   - 카피 톤: "비우러 가기" / "후련하죠?" 등 14개 매핑
+2. Design Anchor 문서로 잠금 (`docs/02-design/styles/heureum.design-anchor.md`) — V1/V2 명확한 선
+3. Foundation부터 단계적 디벨롭 (총 6.5~9h 견적)
+
+**리스크 / 의식한 점**:
+- module-8과 파일 충돌 — 우리 트랙은 `app/globals.css`, `app/layout.tsx`, `components/app/heureum/*`, `lib/fetchers/og-title.ts` 중심. module-8은 `lib/constants.ts` `lib/prompts/dynamic-compression.ts` 중심. 충돌 면적 최소.
+- 4 multi-palette·다크 모드·무드 자동 전환·6종 SourceDot 등은 V2로 명시 skip (scope creep 방지)
+- 시안의 SourceDot 6종은 V1 데이터(URL only)로는 불가 → favicon 하이브리드로 대체
+
+**첫 backend 영향 (구현 완료)**:
+- **Keep 추가 시 title fetch** — `lib/fetchers/og-title.ts` 신규. OpenGraph + YouTube oEmbed로 ~200ms 안에 진짜 제목 fetch. KeepList가 시안의 콘텐츠 제목 그대로 표시 가능.
+- 핵심 디테일: User-Agent를 `facebookexternalhit/1.1`로 사용 (Brunch·Notion 등이 일반 브라우저 UA를 보면 카카오 로그인으로 302 리다이렉트하는 케이스 회피).
+
+**다음 단계** (Task #2~7):
+- Step 1: globals.css 토큰 교체 + Pretendard + keyframes
+- Step 2: Track / SourceDot / source-from-url 공용 컴포넌트
+- Step 3a/3b: 리딩·완료 화면 디벨롭
+- Step 4: 카피 통일
+- Step 3c (보류): 세션 설정 진화 vs 재설계 결정
