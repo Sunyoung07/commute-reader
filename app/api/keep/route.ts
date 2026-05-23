@@ -12,6 +12,7 @@ import {
   listQueuedKeeps,
 } from "@/lib/db/queries/keeps";
 import { detectContentType, isValidHttpUrl } from "@/lib/utils/url";
+import { fetchTitle } from "@/lib/fetchers/og-title";
 import {
   KEEP_QUEUE_HARD_LIMIT,
   KEEP_QUEUE_SOFT_WARN,
@@ -119,11 +120,14 @@ export async function POST(request: Request) {
       );
     }
 
+    // og:title / oEmbed fetch — 실패 시 null fallback (KeepList가 hostname으로 대체).
+    const title = await fetchTitle(url);
+
     const keep = await insertKeep({
       user_id: user.id,
       url,
       content_type: detectContentType(url),
-      title: null,
+      title,
     });
 
     const newCount = count + 1;

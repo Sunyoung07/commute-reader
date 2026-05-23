@@ -33,6 +33,8 @@ export const FETCHER_TIMEOUT_MS = {
   kakao: 5_000,
   youtube: 8_000,
   claude: 60_000,
+  // Keep 추가 시 og:title/oEmbed fetch — UX 최우선, 짧게.
+  ogTitle: 3_000,
 } as const;
 
 // Dev 환경 약속 (CLAUDE.md §22)
