@@ -1,12 +1,10 @@
+// Heureum design system: Pretendard Variable 폰트가 sans-serif 기본 (globals.css에서 import).
+// Geist는 더 이상 사용 안 함. Geist_Mono는 code block용으로 유지.
+
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -14,7 +12,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "commute reader",
+  title: "흐름 — 출퇴근 콘텐츠 비움",
   description:
     "키핑한 콘텐츠를 출퇴근 시간에 맞춰 동적 압축률로 큐레이션해주는 모바일 친화 서비스.",
 };
@@ -27,9 +25,9 @@ export default function RootLayout({
   return (
     <html
       lang="ko"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col font-sans">
         {children}
         <Toaster />
       </body>
