@@ -194,7 +194,9 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
       {/* 즐겨찾기 경로 */}
       {savedRoutes.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold">즐겨찾기 경로</h2>
+          <h2 className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
+            즐겨찾기 경로
+          </h2>
           <ul className="space-y-1.5">
             {savedRoutes.map((r) => (
               <li
@@ -233,9 +235,9 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
       )}
 
       {/* 직접 입력 */}
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold">
-          {savedRoutes.length > 0 ? "또는 직접 입력" : "출발지 / 도착지"}
+      <section className="space-y-3 rounded-2xl border border-divider bg-surface-card px-4 py-4">
+        <h2 className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
+          {savedRoutes.length > 0 ? "또는 직접 입력" : "어디로 가요?"}
         </h2>
         <div className="space-y-2">
           <div className="space-y-1.5">
@@ -336,13 +338,23 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
       </section>
 
       {/* 시간 박스 + 콘텐츠 갯수 슬라이더 */}
-      <section className="space-y-4">
-        <h2 className="text-sm font-semibold">시간 박스</h2>
+      <section className="space-y-5 rounded-2xl border border-divider bg-surface-card px-4 py-4">
+        <h2 className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
+          얼마나 비울까요
+        </h2>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-sm">
-            <Label htmlFor="timebox">시간 (분)</Label>
-            <span className="font-mono text-muted-foreground">{timeBox}분</span>
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="timebox" className="text-meta font-semibold text-text-secondary">
+              시간
+            </Label>
+            <span
+              className="text-body font-bold text-text-primary"
+              style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.3px" }}
+            >
+              {timeBox}
+              <span className="ml-0.5 text-meta font-medium text-text-muted">분</span>
+            </span>
           </div>
           <Slider
             id="timebox"
@@ -356,11 +368,19 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
           />
         </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-sm">
-            <Label htmlFor="count">콘텐츠 갯수</Label>
-            <span className="font-mono text-muted-foreground">
-              {count} / {queueCount}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="count" className="text-meta font-semibold text-text-secondary">
+              콘텐츠
+            </Label>
+            <span
+              className="text-body font-bold text-text-primary"
+              style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.3px" }}
+            >
+              {count}
+              <span className="ml-0.5 text-meta font-medium text-text-muted">
+                / {queueCount}개
+              </span>
             </span>
           </div>
           <Slider
@@ -372,7 +392,7 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
             step={1}
             disabled={maxCount <= 1}
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-meta text-text-muted">
             오래된 것부터 자동 선택해요.
           </p>
         </div>
@@ -391,18 +411,28 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
           ((count * MAX_MIN_PER_CARD) / timeBox) * 100
         );
         return (
-          <div className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950">
-            <p className="font-medium text-amber-900 dark:text-amber-200">
-              ⚠️ 박스에 비해 콘텐츠가 적어요
+          <div className="space-y-1.5 rounded-2xl border border-divider bg-accent-bg-soft px-4 py-3">
+            <p className="text-meta font-semibold text-accent-fg">
+              박스에 비해 콘텐츠가 적어요
             </p>
-            <p className="text-amber-800 dark:text-amber-300">
+            <p className="text-meta text-text-secondary">
               요약은 속도감이 핵심이라 카드당 최대 {MAX_MIN_PER_CARD}분으로
               제한해요. 지금 설정이면 박스의 약{" "}
-              <strong>{utilization}%</strong>만 활용돼요.
+              <strong className="font-semibold text-text-primary">
+                {utilization}%
+              </strong>
+              만 활용돼요.
             </p>
-            <p className="text-amber-700 dark:text-amber-400">
-              추천: 콘텐츠를 <strong>{recommendedCount}개</strong>로 늘리거나,
-              시간을 <strong>{recommendedTimeBox}분</strong>으로 줄여보세요.
+            <p className="text-meta text-text-secondary">
+              추천: 콘텐츠를{" "}
+              <strong className="font-semibold text-accent-fg">
+                {recommendedCount}개
+              </strong>
+              로 늘리거나, 시간을{" "}
+              <strong className="font-semibold text-accent-fg">
+                {recommendedTimeBox}분
+              </strong>
+              으로 줄여보세요.
             </p>
           </div>
         );
@@ -414,8 +444,9 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
         disabled={isCurating || queueCount === 0}
         className="w-full"
         size="lg"
+        style={{ boxShadow: "var(--shadow-strong)" }}
       >
-        {isCurating ? "정거장 준비 중..." : "비우러 가기"}
+        {isCurating ? "정거장 준비 중..." : "비우러 가기 →"}
       </Button>
 
       {queueCount === 0 && (

@@ -211,15 +211,21 @@ font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-se
 
 ### 10.1 세션 설정 (`/curate`)
 - **현재**: CurateForm (즐겨찾기 리스트 + 자유 입력 + 시간/갯수 슬라이더)
-- **차용**:
-  - 상단 헤드라인: "오늘, 얼마나 비워볼까요?" + 시간대 컨텍스트
-  - preset 칩 (saved_routes 1탭) — 시안의 출근길/퇴근길 UI
-  - 자동 시간 pill (검정 배경 + 흰 글씨 "약 35분")
-  - 콘텐츠 카운터 + 시스템 추천 뱃지
-  - 결과 인디케이터 (검정 카드 + tier 라벨 + 압축률 + 실시간 dot)
-  - 큐 미리보기 (CarriageRow)
-  - CTA "비우러 가기 → 약 N분 · M개"
-- **3c 결정 보류**: 진화 (preset 칩만 추가) vs 재설계
+- **차용** (V1 적용):
+  - ✅ 상단 헤드라인 "오늘, **얼마나** 비워볼까요?" (tang 강조)
+  - ✅ Slider 톤 — track(line) / indicator(tang) / thumb(tang dot + paper border + soft glow)
+  - ✅ 직접 입력·슬라이더 섹션을 paper 카드 패널로 묶음
+  - ✅ section heading 톤 통일 (text-caption uppercase tang)
+  - ✅ 숫자 라벨 강조 (tabular-nums + ink/tang)
+  - ✅ 박스 활용도 경고 alert Heureum 톤 (raw amber → tang-soft)
+  - ✅ CTA "비우러 가기 →" shadow-strong
+- **V2 / 3c 보류**:
+  - 🟡 preset 칩 (saved_routes 1탭) — 시안의 출근길/퇴근길 1탭 진입
+  - 🟡 자동 시간 pill (검정 배경 + 흰 글씨 "약 35분")
+  - 🟡 시스템 추천 카운터 뱃지
+  - 🟡 결과 인디케이터 (검정 카드 + tier 라벨 + 압축률 + 실시간 dot)
+  - 🟡 큐 미리보기 (CarriageRow + 압축률 바)
+  - 결정 보류: 진화 (preset 칩만 추가) vs 재설계
 
 ### 10.2 리딩 (`/reader/[id]`)
 - **현재**: 모든 카드 세로 스크롤 + react-markdown + prose CSS + Track 진행도
@@ -400,3 +406,4 @@ Layer 7. Style guide page   — /styles       (살아있는 카탈로그)
 | 2026-05-24 | v1.0 작성. 시안 핸드오프 번들 v3 기준 anchor 잠금. |
 | 2026-05-24 | v1.1 — V1 범위에 "Keep title fetch" 추가 (lib/fetchers/og-title.ts 구현 완료). |
 | 2026-05-25 | v1.2 — 갭 검토 후 명확화: §5.1 `--muted` → `--muted-foreground` 정정, §10.2 Reader 압축 strip / "다음 정거장 →" CTA를 V2로 이동, §10.3 /keep 시안 톤 V1 적용 완료 표시, §11 V1 진행 상황 갱신. |
+| 2026-05-25 | v1.3 — /curate 갭 6개 해결: Slider 컴포넌트 Heureum 톤(track=line/indicator=tang/thumb=tang dot+glow), 박스 활용도 경고 alert raw amber → tang-soft, 입력·슬라이더 섹션 paper 카드화, section heading text-caption tang, 숫자 라벨 tabular-nums + ink/tang, CTA shadow-strong. §10.1 V1 적용 완료 표시. 3c 보류 항목은 preset 칩·자동시간 pill·결과 인디케이터·CarriageRow로 명확히. |
