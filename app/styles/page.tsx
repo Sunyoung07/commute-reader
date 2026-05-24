@@ -4,6 +4,8 @@
 
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
+import { Track } from "@/components/app/heureum/Track";
+import { SourceDot } from "@/components/app/heureum/SourceDot";
 
 export const metadata: Metadata = {
   title: "Heureum Design System",
@@ -393,15 +395,74 @@ export default function StylesPage() {
         </div>
       </Section>
 
-      {/* SECTION: Next */}
+      {/* SECTION: Track */}
       <Section
         number="10"
-        title="Coming Next (Step 2+)"
+        title="Track — 지하철 트랙"
+        sub="components/app/heureum/Track.tsx · items + current props. 0.4s var(--ease-flow) transition."
+      >
+        <div className="space-y-5 rounded-xl border border-divider bg-surface-card p-5">
+          {[
+            { label: "시작 전 (current=-1)", current: -1 },
+            { label: "첫 정거장 (current=0)", current: 0 },
+            { label: "두 번째 (current=1)", current: 1 },
+            { label: "거의 끝 (current=2)", current: 2 },
+            { label: "완료 (current=3)", current: 3 },
+          ].map((s) => (
+            <div key={s.label} className="space-y-2">
+              <div className="text-meta text-text-muted">{s.label}</div>
+              <Track items={3} current={s.current} height={16} />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* SECTION: SourceDot */}
+      <Section
+        number="11"
+        title="SourceDot — favicon 하이브리드"
+        sub="components/app/heureum/SourceDot.tsx · youtube 글리프 + Google favicon + tang fallback."
+      >
+        <div className="rounded-xl border border-divider bg-surface-card p-5">
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            {[
+              { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", note: "youtube" },
+              { url: "https://brunch.co.kr/@imagineer/281", note: "brunch" },
+              { url: "https://jojoldu.tistory.com/879", note: "tistory" },
+              { url: "https://www.notion.so/", note: "notion" },
+              { url: "https://github.com/", note: "github" },
+              { url: "https://medium.com/", note: "medium" },
+              { url: "https://theladylearner.com/", note: "fallback?" },
+              { url: "invalid-url", note: "invalid → fallback" },
+            ].map((s) => (
+              <div key={s.url} className="flex flex-col items-center gap-1">
+                <SourceDot url={s.url} size={32} />
+                <span className="text-caption font-mono text-text-muted">
+                  {s.note}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-1 text-meta text-text-secondary">
+            <div>
+              <strong className="text-text-primary">size prop</strong>: default
+              22. KeepList = 26, Reading 헤더 = 20.
+            </div>
+            <div>
+              <strong className="text-text-primary">실패 시</strong>: img
+              onError → tang ↗ glyph. 항상 fallback 보장.
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* SECTION: Next */}
+      <Section
+        number="12"
+        title="Coming Next (Step 3+)"
         sub="다음 작업에서 이 페이지에 추가될 컴포넌트."
       >
         <ul className="space-y-1.5 rounded-xl border border-divider bg-surface-card p-5 text-body text-text-secondary">
-          <li>• Track (지하철 트랙) — Step 2</li>
-          <li>• SourceDot (favicon 하이브리드) — Step 2</li>
           <li>• CarriageRow (큐 카드 + 압축률 바) — Step 2~3</li>
           <li>• TL;DR / 핵심 ①②③ / 인용 박스 (리딩 — markdown prose) — Step 3a</li>
           <li>• 큐 변화 박스 (완료 — 12→9 흔적) — Step 3b</li>
