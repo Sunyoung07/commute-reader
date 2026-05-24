@@ -1,0 +1,493 @@
+// Heureum Design System — Style Guide (개발용)
+// 살아있는 토큰·컴포넌트 카탈로그. 토큰 수정 시 즉시 확인용.
+// 인증 불요. robots noindex (`metadata.robots`).
+
+import type { Metadata } from "next";
+import { Button } from "@/components/ui/button";
+
+export const metadata: Metadata = {
+  title: "Heureum Design System",
+  robots: { index: false, follow: false },
+};
+
+// ─────────────────────────────────────────────
+// Color samples
+// ─────────────────────────────────────────────
+const PRIMITIVE_COLORS = [
+  { name: "cream", hex: "#F5F1E6", role: "페이지 배경" },
+  { name: "paper", hex: "#FBF8EF", role: "카드 표면" },
+  { name: "ink", hex: "#1A1816", role: "본문 텍스트" },
+  { name: "ink2", hex: "#3D3833", role: "보조 텍스트" },
+  { name: "line", hex: "#E5DDC9", role: "보더·구분선" },
+  { name: "tang", hex: "#FF5A1F", role: "주요 액센트" },
+  { name: "tang-soft", hex: "#FFE7DC", role: "액센트 soft 배경" },
+  { name: "moss", hex: "#1F4A3A", role: "보조 deep" },
+  { name: "moss-soft", hex: "#D8E3DA", role: "보조 soft 배경" },
+];
+
+const SEMANTIC_COLORS = [
+  { name: "surface-base", var: "var(--cream)", role: "페이지 배경" },
+  { name: "surface-card", var: "var(--paper)", role: "카드·패널" },
+  { name: "surface-soft", var: "var(--muted)", role: "sub-section" },
+  { name: "text-primary", var: "var(--ink)", role: "본문·헤드라인" },
+  { name: "text-secondary", var: "var(--ink2)", role: "보조 텍스트" },
+  { name: "text-muted", var: "var(--muted-foreground)", role: "caption·meta" },
+  { name: "text-on-accent", var: "var(--paper)", role: "탠저린 위" },
+  { name: "text-on-ink", var: "var(--paper)", role: "잉크(검정) 위" },
+  { name: "accent-fg", var: "var(--tang)", role: "탠저린 전경" },
+  { name: "accent-bg", var: "var(--tang)", role: "CTA·active 배경" },
+  { name: "accent-bg-soft", var: "var(--tang-soft)", role: "chip·highlight" },
+  { name: "success-fg", var: "var(--moss)", role: "모스 전경" },
+  { name: "success-bg-soft", var: "var(--moss-soft)", role: "모스 soft" },
+  { name: "divider", var: "var(--line)", role: "보더·구분선" },
+];
+
+const TYPE_SCALE = [
+  { name: "hero", size: "44px", sample: "후련하죠?", weight: 700, ls: -1.5 },
+  {
+    name: "display",
+    size: "25px",
+    sample: "오늘, 얼마나 비워볼까요?",
+    weight: 700,
+    ls: -0.5,
+  },
+  { name: "headline", size: "23px", sample: "이력서의 서사", weight: 700, ls: -0.5 },
+  {
+    name: "lead",
+    size: "17px",
+    sample: "TL;DR — 모바일 이후, 콘텐츠의 길이는 더 이상 작가가 아니라 알고리즘이 결정한다.",
+    weight: 600,
+    ls: -0.3,
+  },
+  {
+    name: "body",
+    size: "15px",
+    sample: "본문 텍스트 — 사용자는 5초 안에 결정한다. 모바일은 머무름이 아니라 통과의 매체.",
+    weight: 500,
+    ls: -0.2,
+  },
+  {
+    name: "meta",
+    size: "12px",
+    sample: "5월 22일 · 금요일 아침 · 지하철 2호선",
+    weight: 500,
+    ls: 0,
+  },
+  {
+    name: "caption",
+    size: "10px",
+    sample: "CAPTION · UPPERCASE",
+    weight: 700,
+    ls: 0.9,
+  },
+];
+
+const RADII = [
+  { name: "sm", calc: "× 0.6", value: "8.4px" },
+  { name: "md", calc: "× 0.8", value: "11.2px" },
+  { name: "lg (base)", calc: "× 1.0", value: "14px" },
+  { name: "xl", calc: "× 1.4", value: "19.6px" },
+  { name: "2xl", calc: "× 1.8", value: "25.2px" },
+  { name: "3xl", calc: "× 2.6", value: "36.4px" },
+];
+
+const SHADOWS = [
+  { name: "soft", desc: "미세한 elevation", token: "shadow-soft" },
+  { name: "medium", desc: "보조 강조", token: "shadow-medium" },
+  { name: "strong", desc: "CTA·결과 카드", token: "shadow-strong" },
+];
+
+export default function StylesPage() {
+  return (
+    <main className="min-h-screen bg-surface-base px-5 py-8 font-sans text-text-primary md:px-10">
+      {/* Header */}
+      <header className="mb-10 border-b border-divider pb-6">
+        <div className="mb-1 text-caption font-bold uppercase tracking-[0.9px] text-accent-fg">
+          Heureum
+        </div>
+        <h1 className="text-display font-bold tracking-tight">
+          Design System · v1
+        </h1>
+        <p className="mt-2 text-meta text-text-muted">
+          docs/02-design/styles/heureum.design-anchor.md · 살아있는 토큰
+          카탈로그. 토큰 수정 시 이 페이지로 즉시 확인.
+        </p>
+      </header>
+
+      {/* SECTION: Primitive Colors */}
+      <Section number="01" title="Primitive Colors" sub="raw 값. 직접 사용보다는 semantic 통해서 참조 권장.">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+          {PRIMITIVE_COLORS.map((c) => (
+            <div
+              key={c.name}
+              className="overflow-hidden rounded-lg border border-divider bg-surface-card"
+            >
+              <div
+                className="h-20 w-full border-b border-divider"
+                style={{ background: c.hex }}
+              />
+              <div className="space-y-0.5 px-3 py-2.5">
+                <div className="text-body font-semibold">--{c.name}</div>
+                <div className="text-meta font-mono text-text-muted">{c.hex}</div>
+                <div className="text-meta text-text-secondary">{c.role}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* SECTION: Semantic Colors */}
+      <Section
+        number="02"
+        title="Semantic Colors"
+        sub="역할 기반. 컴포넌트는 이걸 우선 참조 — 추후 primitive 값만 바꿔도 일관 변경."
+      >
+        <div className="overflow-hidden rounded-xl border border-divider bg-surface-card">
+          <table className="w-full text-meta">
+            <thead className="bg-surface-soft">
+              <tr>
+                <th className="px-3 py-2 text-left font-semibold">Token</th>
+                <th className="px-3 py-2 text-left font-semibold">참조</th>
+                <th className="px-3 py-2 text-left font-semibold">역할</th>
+                <th className="px-3 py-2 text-left font-semibold">색</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SEMANTIC_COLORS.map((c) => (
+                <tr key={c.name} className="border-t border-divider">
+                  <td className="px-3 py-2 font-mono">--color-{c.name}</td>
+                  <td className="px-3 py-2 font-mono text-text-muted">
+                    {c.var}
+                  </td>
+                  <td className="px-3 py-2 text-text-secondary">{c.role}</td>
+                  <td className="px-3 py-2">
+                    <span
+                      className="inline-block h-5 w-10 rounded border border-divider align-middle"
+                      style={{ background: c.var }}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
+      {/* SECTION: Typography */}
+      <Section
+        number="03"
+        title="Typography"
+        sub="Pretendard Variable. Tailwind: text-hero / text-display / text-headline / text-lead / text-body / text-meta / text-caption."
+      >
+        <div className="space-y-5 rounded-xl border border-divider bg-surface-card p-5">
+          {TYPE_SCALE.map((t) => (
+            <div
+              key={t.name}
+              className="flex flex-col gap-2 border-b border-divider pb-4 last:border-b-0 last:pb-0 md:flex-row md:items-baseline md:gap-6"
+            >
+              <div className="w-32 shrink-0">
+                <div className="text-meta font-mono text-accent-fg">
+                  text-{t.name}
+                </div>
+                <div className="text-caption text-text-muted">
+                  {t.size} · w{t.weight}
+                </div>
+              </div>
+              <div
+                className={`flex-1 text-text-primary`}
+                style={{
+                  fontSize: t.size,
+                  fontWeight: t.weight,
+                  letterSpacing: `${t.ls}px`,
+                  textTransform: t.name === "caption" ? "uppercase" : undefined,
+                  lineHeight: 1.3,
+                }}
+              >
+                {t.sample}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* SECTION: Radius */}
+      <Section
+        number="04"
+        title="Radius"
+        sub="base = 0.875rem (14px). 시안의 카드 16~22px 평균에 맞춤."
+      >
+        <div className="grid grid-cols-3 gap-3 md:grid-cols-6">
+          {RADII.map((r) => (
+            <div key={r.name} className="text-center">
+              <div
+                className="mx-auto mb-2 h-16 w-16 border border-divider bg-accent-bg-soft"
+                style={{
+                  borderRadius: `calc(0.875rem ${r.calc.replace("× ", "* ")})`,
+                }}
+              />
+              <div className="text-meta font-mono">{r.name}</div>
+              <div className="text-caption text-text-muted">{r.value}</div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* SECTION: Shadow */}
+      <Section
+        number="05"
+        title="Shadow / Elevation"
+        sub="강한 elevation은 CTA·결과 카드에만. 일반 카드는 border만."
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {SHADOWS.map((s) => (
+            <div
+              key={s.name}
+              className="flex h-28 flex-col items-center justify-center rounded-xl bg-surface-card"
+              style={{ boxShadow: `var(--${s.token})` }}
+            >
+              <div className="text-body font-semibold">{s.name}</div>
+              <div className="text-meta text-text-muted">{s.desc}</div>
+              <div className="mt-1 text-caption font-mono text-accent-fg">
+                --{s.token}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* SECTION: Animation */}
+      <Section
+        number="06"
+        title="Animation"
+        sub="3 keyframes + duration/easing 토큰. 모든 motion은 var(--ease-flow) 사용."
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <DemoBox
+            title="heureumPulse"
+            sub="실시간 dot · 1.4s infinite"
+            tokenInfo="--duration-pulse 350ms"
+          >
+            <div
+              className="h-4 w-4 rounded-full bg-accent-fg"
+              style={{ animation: "heureumPulse 1.4s infinite" }}
+            />
+          </DemoBox>
+          <DemoBox
+            title="heureumResultPulse"
+            sub="결과 카드 · 0.35s ease-out"
+            tokenInfo="--duration-track 400ms"
+          >
+            <div
+              className="rounded-lg bg-ink px-4 py-2 text-text-on-ink"
+              style={{
+                animation: "heureumResultPulse 0.35s ease-out infinite alternate",
+              }}
+            >
+              결과
+            </div>
+          </DemoBox>
+          <DemoBox
+            title="heureumRowPulse"
+            sub="행 배경 fade · 0.35s"
+            tokenInfo="--ease-flow"
+          >
+            <div
+              className="rounded-lg border border-divider px-4 py-2 text-text-primary"
+              style={{
+                animation: "heureumRowPulse 1.4s ease-out infinite",
+              }}
+            >
+              row
+            </div>
+          </DemoBox>
+        </div>
+        <div className="mt-3 rounded-lg border border-divider bg-surface-card px-4 py-3 text-meta text-text-secondary">
+          <span className="font-mono text-accent-fg">--ease-flow</span>:
+          cubic-bezier(.2,.7,.3,1) — Track·결과 transition · 진행감
+        </div>
+      </Section>
+
+      {/* SECTION: Buttons */}
+      <Section
+        number="07"
+        title="Buttons (shadcn 토큰 자동 적용)"
+        sub="컴포넌트 추가 시 새 variant 적용 권장. 현재는 shadcn 기본."
+      >
+        <div className="space-y-3 rounded-xl border border-divider bg-surface-card p-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button>비우러 가기</Button>
+            <Button variant="secondary">수정해서</Button>
+            <Button variant="outline">건너뛰기</Button>
+            <Button variant="ghost">취소</Button>
+            <Button variant="destructive">삭제</Button>
+            <Button size="sm">작게</Button>
+          </div>
+          <div className="text-meta text-text-muted">
+            primary = `--primary` (ink 검정) · secondary = `--secondary`
+            (tang-soft) · ring focus = `--ring` (tang)
+          </div>
+        </div>
+      </Section>
+
+      {/* SECTION: Cards */}
+      <Section
+        number="08"
+        title="Cards"
+        sub="페이퍼 카드·잉크 카드·액센트 chip."
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {/* Paper card */}
+          <div className="space-y-2 rounded-xl border border-divider bg-surface-card p-4">
+            <div className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
+              Paper Card
+            </div>
+            <div className="text-body font-semibold">표준 카드</div>
+            <div className="text-meta text-text-muted">
+              bg-surface-card · border-divider
+            </div>
+          </div>
+          {/* Ink card */}
+          <div
+            className="space-y-2 rounded-xl bg-ink p-4 text-text-on-ink"
+            style={{ boxShadow: "var(--shadow-strong)" }}
+          >
+            <div className="text-caption font-bold uppercase tracking-[0.9px] text-accent-fg">
+              Ink Card
+            </div>
+            <div className="text-body font-semibold">결과 인디케이터·CTA</div>
+            <div className="text-meta opacity-70">
+              bg-ink · shadow-strong · 강조 카드
+            </div>
+          </div>
+          {/* Accent chip */}
+          <div className="space-y-2 rounded-xl bg-accent-bg-soft p-4">
+            <div className="text-caption font-bold uppercase tracking-[0.9px] text-accent-fg">
+              Accent Soft
+            </div>
+            <div className="text-body font-semibold text-text-primary">
+              chip · highlight 배경
+            </div>
+            <div className="text-meta text-text-secondary">
+              bg-accent-bg-soft
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* SECTION: Chips */}
+      <Section number="09" title="Chips · Pills" sub="실시간·tier·뱃지 등.">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-divider bg-surface-card p-5">
+          <Chip variant="tang">한 입 크기</Chip>
+          <Chip variant="tang-soft">시스템 추천</Chip>
+          <Chip variant="moss">출근길</Chip>
+          <Chip variant="moss-soft">고정</Chip>
+          <Chip variant="ink">약 35분</Chip>
+          <Chip variant="outline">건너뛰기</Chip>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-card px-2.5 py-1 text-caption font-bold uppercase tracking-[0.9px] text-accent-fg">
+            <span
+              className="h-1.5 w-1.5 rounded-full bg-accent-fg"
+              style={{ animation: "heureumPulse 1.4s infinite" }}
+            />
+            실시간
+          </span>
+        </div>
+      </Section>
+
+      {/* SECTION: Next */}
+      <Section
+        number="10"
+        title="Coming Next (Step 2+)"
+        sub="다음 작업에서 이 페이지에 추가될 컴포넌트."
+      >
+        <ul className="space-y-1.5 rounded-xl border border-divider bg-surface-card p-5 text-body text-text-secondary">
+          <li>• Track (지하철 트랙) — Step 2</li>
+          <li>• SourceDot (favicon 하이브리드) — Step 2</li>
+          <li>• CarriageRow (큐 카드 + 압축률 바) — Step 2~3</li>
+          <li>• TL;DR / 핵심 ①②③ / 인용 박스 (리딩 — markdown prose) — Step 3a</li>
+          <li>• 큐 변화 박스 (완료 — 12→9 흔적) — Step 3b</li>
+        </ul>
+      </Section>
+
+      <footer className="mt-12 border-t border-divider pt-5 text-meta text-text-muted">
+        Heureum Design System · 출처 claude.ai/design 핸드오프 번들 v3 ·{" "}
+        <span className="font-mono">docs/02-design/styles/heureum.design-anchor.md</span>
+      </footer>
+    </main>
+  );
+}
+
+// ─────────────────────────────────────────────
+// Building blocks
+// ─────────────────────────────────────────────
+
+function Section({
+  number,
+  title,
+  sub,
+  children,
+}: {
+  number: string;
+  title: string;
+  sub?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="mb-10">
+      <div className="mb-3">
+        <div className="text-caption font-bold uppercase tracking-[0.9px] text-accent-fg">
+          {number}
+        </div>
+        <h2 className="text-headline font-bold tracking-tight">{title}</h2>
+        {sub ? (
+          <p className="mt-1 text-meta text-text-muted">{sub}</p>
+        ) : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function DemoBox({
+  title,
+  sub,
+  tokenInfo,
+  children,
+}: {
+  title: string;
+  sub: string;
+  tokenInfo: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-divider bg-surface-card px-4 py-6">
+      <div className="flex h-12 items-center">{children}</div>
+      <div className="text-body font-semibold">{title}</div>
+      <div className="text-meta text-text-muted">{sub}</div>
+      <div className="text-caption font-mono text-accent-fg">{tokenInfo}</div>
+    </div>
+  );
+}
+
+function Chip({
+  variant,
+  children,
+}: {
+  variant: "tang" | "tang-soft" | "moss" | "moss-soft" | "ink" | "outline";
+  children: React.ReactNode;
+}) {
+  const styles: Record<typeof variant, string> = {
+    tang: "bg-tang text-text-on-accent",
+    "tang-soft": "bg-tang-soft text-accent-fg",
+    moss: "bg-moss text-paper",
+    "moss-soft": "bg-moss-soft text-moss",
+    ink: "bg-ink text-text-on-ink",
+    outline: "border border-divider text-text-secondary",
+  };
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-1 text-caption font-bold uppercase tracking-[0.4px] ${styles[variant]}`}
+    >
+      {children}
+    </span>
+  );
+}

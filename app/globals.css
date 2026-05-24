@@ -26,7 +26,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Heureum 전용 시맨틱 토큰 */
+  /* ─── Primitive 색 (raw, 보통 직접 사용 X) ─── */
   --color-cream: var(--cream);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
@@ -37,19 +37,57 @@
   --color-moss: var(--moss);
   --color-moss-soft: var(--moss-soft);
 
-  /* Font — Pretendard Variable이 sans-serif 기본 */
+  /* ─── Semantic 색 (역할 기반, 컴포넌트가 이걸 우선 참조) ─── */
+  --color-surface-base: var(--cream); /* 페이지 배경 */
+  --color-surface-card: var(--paper); /* 카드·패널 */
+  --color-surface-soft: var(--muted); /* sub-section */
+  --color-text-primary: var(--ink); /* 본문·헤드라인 */
+  --color-text-secondary: var(--ink2); /* 보조 텍스트 */
+  --color-text-muted: var(--muted-foreground); /* caption·meta */
+  --color-text-on-accent: var(--paper); /* 탠저린 위 텍스트 */
+  --color-text-on-ink: var(--paper); /* 잉크(검정) 위 텍스트 */
+  --color-accent-fg: var(--tang); /* 탠저린 전경 (텍스트·아이콘) */
+  --color-accent-bg: var(--tang); /* 탠저린 배경 (CTA·active) */
+  --color-accent-bg-soft: var(--tang-soft); /* 탠저린 soft 배경 (chip·highlight) */
+  --color-success-fg: var(--moss); /* 모스 그린 전경 */
+  --color-success-bg-soft: var(--moss-soft); /* 모스 soft 배경 */
+  --color-divider: var(--line); /* 보더·구분선 */
+
+  /* ─── Font — Pretendard Variable이 sans-serif 기본 ─── */
   --font-sans: "Pretendard Variable", -apple-system, BlinkMacSystemFont,
     system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
 
-  /* Radius — 시안의 카드 16~22px 평균 */
+  /* ─── Typography scale (Design Anchor §6) ─── */
+  /* Tailwind v4: --text-{name} → text-{name} 클래스 자동 생성 */
+  --text-hero: 2.75rem; /* 44px — 완료 화면 "후련하죠?" hero */
+  --text-display: 1.5625rem; /* 25px — 페이지 헤드라인 */
+  --text-headline: 1.4375rem; /* 23px — 카드 헤더 */
+  --text-lead: 1.0625rem; /* 17px — TL;DR body */
+  --text-body: 0.9375rem; /* 15px — 본문 */
+  --text-meta: 0.75rem; /* 12px — 보조 */
+  --text-caption: 0.625rem; /* 10px — uppercase caption */
+
+  /* ─── Radius — 시안의 카드 16~22px 평균 ─── */
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.6);
+
+  /* ─── Shadow / Elevation ─── */
+  --shadow-strong: 0 8px 24px rgba(26, 24, 22, 0.18); /* CTA·결과 카드 */
+  --shadow-medium: 0 4px 14px rgba(26, 24, 22, 0.1); /* 보조 강조 */
+  --shadow-soft: 0 2px 6px rgba(26, 24, 22, 0.06); /* 미세한 elevation */
+
+  /* ─── Animation tokens (Design Anchor §8) ─── */
+  --ease-flow: cubic-bezier(0.2, 0.7, 0.3, 1); /* Track·결과 transition */
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1); /* 일반 hover·focus */
+  --duration-fast: 150ms; /* hover */
+  --duration-pulse: 350ms; /* 결과 펄스 */
+  --duration-track: 400ms; /* 트랙 진행도 */
 }
 
 :root {

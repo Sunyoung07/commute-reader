@@ -276,6 +276,98 @@ font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-se
 
 ---
 
+## 14. 디자인 시스템 구조 (Step 1.5에서 정립)
+
+**근본 원칙**: 토큰만 박지 말고 **계층**으로 분리. 컴포넌트가 semantic만 참조하면 톤 조정·확장이 한 곳에서 끝남.
+
+### 14.1 7 Layer
+
+```
+Layer 1. Primitive tokens   — raw 값        (--cream #F5F1E6, --tang #FF5A1F 등)
+Layer 2. Semantic tokens    — 역할 기반     (--color-surface-card, --color-accent-fg 등)
+Layer 3. Component tokens   — 컴포넌트별    (필요할 때 추가 — --track-passed-bg 등)
+Layer 4. Typography scale   — 7단           (text-hero ~ text-caption)
+Layer 5. Shadow / Elevation — 3단           (soft, medium, strong)
+Layer 6. Animation tokens   — duration/ease (ease-flow, duration-pulse 등)
+Layer 7. Style guide page   — /styles       (살아있는 카탈로그)
+```
+
+### 14.2 Semantic tokens (Layer 2)
+
+| Token | Role | 값 (Layer 1) |
+|---|---|---|
+| `--color-surface-base` | 페이지 배경 | `--cream` |
+| `--color-surface-card` | 카드·패널 | `--paper` |
+| `--color-surface-soft` | sub-section | `--muted` |
+| `--color-text-primary` | 본문·헤드라인 | `--ink` |
+| `--color-text-secondary` | 보조 텍스트 | `--ink2` |
+| `--color-text-muted` | caption·meta | `--muted-foreground` |
+| `--color-text-on-accent` | 탠저린 위 텍스트 | `--paper` |
+| `--color-text-on-ink` | 잉크 위 텍스트 | `--paper` |
+| `--color-accent-fg` | 탠저린 전경 | `--tang` |
+| `--color-accent-bg` | CTA·active 배경 | `--tang` |
+| `--color-accent-bg-soft` | chip·highlight | `--tang-soft` |
+| `--color-success-fg` | 모스 전경 | `--moss` |
+| `--color-success-bg-soft` | 모스 soft | `--moss-soft` |
+| `--color-divider` | 보더·구분선 | `--line` |
+
+### 14.3 Typography (Layer 4)
+
+| Token | 크기 | 용도 |
+|---|---|---|
+| `text-hero` | 44px | 완료 화면 "후련하죠?" hero |
+| `text-display` | 25px | 페이지 헤드라인 |
+| `text-headline` | 23px | 카드 헤더 |
+| `text-lead` | 17px | TL;DR body |
+| `text-body` | 15px | 본문 |
+| `text-meta` | 12px | 보조 |
+| `text-caption` | 10px | uppercase caption |
+
+### 14.4 Shadow (Layer 5)
+
+| Token | 용도 |
+|---|---|
+| `--shadow-strong` | CTA·결과 카드 (`0 8px 24px rgba(26,24,22,0.18)`) |
+| `--shadow-medium` | 보조 강조 |
+| `--shadow-soft` | 미세 elevation |
+
+### 14.5 Animation (Layer 6)
+
+| Token | 값 | 용도 |
+|---|---|---|
+| `--ease-flow` | `cubic-bezier(.2,.7,.3,1)` | Track·결과 transition (진행감) |
+| `--ease-out-soft` | `cubic-bezier(.16,1,.3,1)` | 일반 hover·focus |
+| `--duration-fast` | 150ms | hover |
+| `--duration-pulse` | 350ms | 결과 펄스 |
+| `--duration-track` | 400ms | 트랙 진행도 |
+
+### 14.6 Style Guide Page (Layer 7)
+
+**위치**: `/styles` (`app/styles/page.tsx`)
+**역할**: 모든 토큰·컴포넌트·variant를 한 페이지에 시각화. 토큰 수정 시 즉시 confirm. 인수인계 시 첫 접근점.
+
+**섹션** (현재 + Step 2~3에서 추가):
+1. Primitive Colors (9종 swatch)
+2. Semantic Colors (14종 매핑 표)
+3. Typography (7단 sample)
+4. Radius (6단 visual)
+5. Shadow (3단 elevation)
+6. Animation (3 keyframes live demo)
+7. Buttons (shadcn variants)
+8. Cards (paper·ink·accent)
+9. Chips · Pills (5 variants)
+10. Coming Next (Step 2+ 예고)
+
+→ 추가 컴포넌트 (Track, SourceDot, CarriageRow, TL;DR 등)는 Step 2~3 진행하며 이 페이지에 누적.
+
+### 14.7 사용 가이드
+
+- 컴포넌트 작성 시 사용 가이드: `components/ui/README.md`
+- 사용 우선순위: **semantic > shadcn > primitive**. 인라인 hex 금지.
+- 새 컴포넌트는 만든 후 `/styles`에 즉시 추가 (검증·인수인계).
+
+---
+
 ## 12. 출처 (Provenance)
 
 - **번들 위치**: `/tmp/design/test/` (claude.ai/design 핸드오프, 임시 디렉토리)
