@@ -8,6 +8,7 @@ import rehypeSanitize from "rehype-sanitize";
 import { createSupabaseServerClient } from "@/lib/db/supabase";
 import { findCuration } from "@/lib/db/queries/curations";
 import { listCurationItems } from "@/lib/db/queries/curation-items";
+import { countQueued } from "@/lib/db/queries/keeps";
 import { getHostname } from "@/lib/utils/url";
 import { ReaderProgress } from "@/components/app/reader/ReaderProgress";
 import { ReadActionBar } from "@/components/app/reader/ReadActionBar";
@@ -44,6 +45,11 @@ export default async function ReaderPage({ params }: PageProps) {
 
   const allDone = items.length > 0 && done === items.length;
 
+  // 완료 시점 큐 카운트 — "12 → 9" 변화 표현 (Heureum 시안)
+  const queueCountAfter = allDone ? await countQueued(user.id) : 0;
+  const queueCountBefore =
+    queueCountAfter + readCount + skippedCount;
+
   return (
     <main className="space-y-5">
       <ReaderProgress
@@ -58,6 +64,8 @@ export default async function ReaderPage({ params }: PageProps) {
           readCount={readCount}
           skippedCount={skippedCount}
           timeBoxMinutes={curation.time_box_minutes}
+          queueCountBefore={queueCountBefore}
+          queueCountAfter={queueCountAfter}
         />
       ) : (
         <ul className="space-y-5">
