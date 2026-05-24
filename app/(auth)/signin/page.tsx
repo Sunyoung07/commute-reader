@@ -1,15 +1,20 @@
 import { SignInForm } from "@/components/app/auth/SignInForm";
 
 export const metadata = {
-  title: "로그인 — commute reader",
+  title: "로그인 — 흐름",
 };
 
 export default function SignInPage() {
   return (
     <main className="mx-auto max-w-sm px-4 py-12">
-      <h1 className="mb-2 text-2xl font-bold">로그인</h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        닉네임과 비밀번호를 입력하세요.
+      <h1
+        className="mb-2 font-bold tracking-tight text-text-primary"
+        style={{ fontSize: "var(--text-display)", letterSpacing: "-0.5px" }}
+      >
+        다시 만나요.
+      </h1>
+      <p className="mb-6 text-meta text-text-muted">
+        닉네임으로 로그인하면 바로 이어서 비울 수 있어요.
       </p>
       <SignInForm />
     </main>

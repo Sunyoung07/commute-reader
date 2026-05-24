@@ -257,6 +257,17 @@ font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-se
   - 빈 큐 일러스트
   - 추천 흐름 카드 (saved_routes + 자동 추천 알고리즘)
 
+### 10.5 인증 — 로그인 / 회원가입 (`/signin`, `/signup`)
+- **현재**: 닉네임 + 비밀번호 폼 (Server Action + useActionState)
+- **차용** (V1 적용):
+  - ✅ (auth) layout 신규 — 상단 "흐름 ↗" 브랜드 wordmark (border-divider)
+  - ✅ heading text-display + 친근한 카피 ("다시 만나요." / "흐름에 합류하기")
+  - ✅ 부제 token (text-meta + text-text-muted)
+  - ✅ raw text-red-500 → `var(--destructive)` token (anti-pattern 해결)
+  - ✅ CTA shadow-strong + suffix "→"
+  - ✅ Link 톤 — underline only → tang accent + underline-offset
+  - ✅ CTA 카피 "로그인 →" / "흐름 시작하기 →" / pending "잠시만요..."
+
 ### 10.4 완료 (`/reader/[id]` 종료 시)
 - **현재**: 🎉 + "큐레이션 완료" + 완독률 + 버튼 2개
 - **차용**:
@@ -280,6 +291,8 @@ font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-se
 - ✅ 카피 톤 통일 (14곳)
 - ✅ Keep 추가 시 title fetch (OpenGraph + YouTube oEmbed) — 시안의 진짜 콘텐츠 제목 표시 재현
 - ✅ /keep 페이지 시안 톤 (헤드라인 동적, KeepList SourceDot, 카드 톤, Counter 평시 숨김)
+- ✅ /curate Slider tang + 카드화 + heading·숫자 톤 + CTA shadow + alert Heureum
+- ✅ /signin·signup (auth) layout 브랜드 + heading + 친근 카피 + raw 색 제거 + 링크 tang
 - 🟡 Reader markdown 구조 분기 (prompt 가이드) — Task #10 보류 (module-8 충돌 회피)
 - 🟡 세션 설정 preset 칩 (3c 결정 보류)
 
@@ -407,3 +420,4 @@ Layer 7. Style guide page   — /styles       (살아있는 카탈로그)
 | 2026-05-24 | v1.1 — V1 범위에 "Keep title fetch" 추가 (lib/fetchers/og-title.ts 구현 완료). |
 | 2026-05-25 | v1.2 — 갭 검토 후 명확화: §5.1 `--muted` → `--muted-foreground` 정정, §10.2 Reader 압축 strip / "다음 정거장 →" CTA를 V2로 이동, §10.3 /keep 시안 톤 V1 적용 완료 표시, §11 V1 진행 상황 갱신. |
 | 2026-05-25 | v1.3 — /curate 갭 6개 해결: Slider 컴포넌트 Heureum 톤(track=line/indicator=tang/thumb=tang dot+glow), 박스 활용도 경고 alert raw amber → tang-soft, 입력·슬라이더 섹션 paper 카드화, section heading text-caption tang, 숫자 라벨 tabular-nums + ink/tang, CTA shadow-strong. §10.1 V1 적용 완료 표시. 3c 보류 항목은 preset 칩·자동시간 pill·결과 인디케이터·CarriageRow로 명확히. |
+| 2026-05-25 | v1.4 — §10.5 신규 (auth 화면 — /signin·signup). (auth) layout 신규 + heading 토큰화 + raw text-red-500 → var(--destructive) (anti-pattern 해결) + 친근 카피 + 링크 tang + CTA shadow. §11 V1에 /curate·/signin·signup 적용 추가. |

@@ -25,7 +25,9 @@ export function SignInForm() {
           required
         />
         {state.errors?.nickname && (
-          <p className="text-sm text-red-500">{state.errors.nickname}</p>
+          <p className="text-meta" style={{ color: "var(--destructive)" }}>
+            {state.errors.nickname}
+          </p>
         )}
       </div>
 
@@ -39,24 +41,38 @@ export function SignInForm() {
           required
         />
         {state.errors?.password && (
-          <p className="text-sm text-red-500">{state.errors.password}</p>
+          <p className="text-meta" style={{ color: "var(--destructive)" }}>
+            {state.errors.password}
+          </p>
         )}
       </div>
 
       {state.errors?.form && (
-        <p className="text-sm text-red-500" role="alert">
+        <p
+          className="text-meta"
+          style={{ color: "var(--destructive)" }}
+          role="alert"
+        >
           {state.errors.form}
         </p>
       )}
 
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? "처리 중..." : "로그인"}
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={pending}
+        style={{ boxShadow: "var(--shadow-strong)" }}
+      >
+        {pending ? "잠시만요..." : "로그인 →"}
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">
-        아직 계정이 없나요?{" "}
-        <Link href="/signup" className="underline">
-          회원가입
+      <p className="text-center text-meta text-text-muted">
+        흐름이 처음이세요?{" "}
+        <Link
+          href="/signup"
+          className="font-semibold text-accent-fg underline underline-offset-2 hover:opacity-85"
+        >
+          가입하기
         </Link>
       </p>
     </form>

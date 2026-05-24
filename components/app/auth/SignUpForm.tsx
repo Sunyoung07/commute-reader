@@ -26,7 +26,9 @@ export function SignUpForm() {
           required
         />
         {state.errors?.nickname && (
-          <p className="text-sm text-red-500">{state.errors.nickname}</p>
+          <p className="text-meta" style={{ color: "var(--destructive)" }}>
+            {state.errors.nickname}
+          </p>
         )}
       </div>
 
@@ -41,7 +43,9 @@ export function SignUpForm() {
           required
         />
         {state.errors?.password && (
-          <p className="text-sm text-red-500">{state.errors.password}</p>
+          <p className="text-meta" style={{ color: "var(--destructive)" }}>
+            {state.errors.password}
+          </p>
         )}
       </div>
 
@@ -55,23 +59,37 @@ export function SignUpForm() {
           required
         />
         {state.errors?.passwordConfirm && (
-          <p className="text-sm text-red-500">{state.errors.passwordConfirm}</p>
+          <p className="text-meta" style={{ color: "var(--destructive)" }}>
+            {state.errors.passwordConfirm}
+          </p>
         )}
       </div>
 
       {state.errors?.form && (
-        <p className="text-sm text-red-500" role="alert">
+        <p
+          className="text-meta"
+          style={{ color: "var(--destructive)" }}
+          role="alert"
+        >
           {state.errors.form}
         </p>
       )}
 
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? "처리 중..." : "회원가입"}
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={pending}
+        style={{ boxShadow: "var(--shadow-strong)" }}
+      >
+        {pending ? "잠시만요..." : "흐름 시작하기 →"}
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="text-center text-meta text-text-muted">
         이미 계정이 있나요?{" "}
-        <Link href="/signin" className="underline">
+        <Link
+          href="/signin"
+          className="font-semibold text-accent-fg underline underline-offset-2 hover:opacity-85"
+        >
           로그인
         </Link>
       </p>
