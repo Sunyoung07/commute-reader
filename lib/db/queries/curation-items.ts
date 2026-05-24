@@ -6,6 +6,7 @@ import type { CurationItemRow, ReadStatus } from "@/lib/db/types";
 export type CurationItemWithKeep = CurationItemRow & {
   keep_url: string;
   keep_content_type: "text" | "youtube";
+  keep_title: string | null;
 };
 
 export async function insertCurationItems(
@@ -36,16 +37,23 @@ export async function listCurationItems(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("curation_items")
-    .select("*, keeps!inner(url, content_type)")
+    .select("*, keeps!inner(url, content_type, title)")
     .eq("curation_id", curationId)
     .order("order_index", { ascending: true });
   if (error) throw error;
   return ((data ?? []) as unknown as Array<
-    CurationItemRow & { keeps: { url: string; content_type: "text" | "youtube" } }
+    CurationItemRow & {
+      keeps: {
+        url: string;
+        content_type: "text" | "youtube";
+        title: string | null;
+      };
+    }
   >).map((row) => ({
     ...row,
     keep_url: row.keeps.url,
     keep_content_type: row.keeps.content_type,
+    keep_title: row.keeps.title,
   }));
 }
 

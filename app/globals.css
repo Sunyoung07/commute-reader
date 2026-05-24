@@ -197,3 +197,110 @@
     @apply font-sans;
   }
 }
+
+/* ─────────────────────────────────────────────
+   Heureum prose — Reader summary_markdown 렌더링.
+   ReactMarkdown 출력 모든 요소를 시안 톤으로 매핑.
+   - blockquote: 좌측 tang bar (시안의 인용 박스)
+   - ol/ul marker: tang
+   - h2/h3: 강조 헤더
+   ───────────────────────────────────────────── */
+.prose-heureum {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  letter-spacing: -0.1px;
+}
+.prose-heureum > * + * {
+  margin-top: 1em;
+}
+.prose-heureum h1 {
+  font-size: 1.4375rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-top: 1.6em;
+  color: var(--ink);
+}
+.prose-heureum h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  margin-top: 1.5em;
+  color: var(--ink);
+}
+.prose-heureum h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  margin-top: 1.4em;
+  color: var(--ink);
+}
+.prose-heureum h4 {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  margin-top: 1.2em;
+  color: var(--ink);
+}
+.prose-heureum p {
+  margin: 0.9em 0;
+}
+.prose-heureum strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.prose-heureum em {
+  font-style: italic;
+  color: var(--ink2);
+}
+.prose-heureum blockquote {
+  border-left: 3px solid var(--tang);
+  padding-left: 0.875rem;
+  margin: 1.2em 0;
+  font-style: italic;
+  color: var(--ink2);
+}
+.prose-heureum blockquote p {
+  margin: 0.4em 0;
+}
+.prose-heureum ol,
+.prose-heureum ul {
+  margin: 0.9em 0;
+  padding-left: 1.5em;
+}
+.prose-heureum ol {
+  list-style: decimal;
+}
+.prose-heureum ul {
+  list-style: disc;
+}
+.prose-heureum li {
+  margin: 0.4em 0;
+  padding-left: 0.25em;
+}
+.prose-heureum ol li::marker {
+  color: var(--tang);
+  font-weight: 700;
+}
+.prose-heureum ul li::marker {
+  color: var(--tang);
+}
+.prose-heureum code {
+  background: var(--muted);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-family: var(--font-mono);
+}
+.prose-heureum a {
+  color: var(--tang);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-heureum a:hover {
+  opacity: 0.85;
+}
+.prose-heureum hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.5em 0;
+}

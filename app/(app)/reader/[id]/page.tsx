@@ -8,9 +8,11 @@ import rehypeSanitize from "rehype-sanitize";
 import { createSupabaseServerClient } from "@/lib/db/supabase";
 import { findCuration } from "@/lib/db/queries/curations";
 import { listCurationItems } from "@/lib/db/queries/curation-items";
+import { getHostname } from "@/lib/utils/url";
 import { ReaderProgress } from "@/components/app/reader/ReaderProgress";
 import { ReadActionBar } from "@/components/app/reader/ReadActionBar";
 import { ReaderEndScreen } from "@/components/app/reader/ReaderEndScreen";
+import { SourceDot } from "@/components/app/heureum/SourceDot";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -58,33 +60,54 @@ export default async function ReaderPage({ params }: PageProps) {
           timeBoxMinutes={curation.time_box_minutes}
         />
       ) : (
-        <ul className="space-y-4">
+        <ul className="space-y-5">
           {items.map((item) => {
             const isDone = item.read_status !== "unread";
+            const displayTitle =
+              item.keep_title ?? getHostname(item.keep_url);
             return (
               <li
                 key={item.id}
-                className={`space-y-3 rounded-lg border bg-card px-4 py-4 transition-opacity ${
+                className={`space-y-4 rounded-2xl border border-divider bg-surface-card px-5 py-5 transition-opacity ${
                   isDone ? "opacity-50" : ""
                 }`}
               >
-                <header className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                  <span>{item.estimated_read_minutes}분</span>
+                {/* 카드 헤더 — SourceDot + hostname + 분 · 원문 */}
+                <header className="flex items-center justify-between gap-3 text-meta">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <SourceDot url={item.keep_url} size={20} />
+                    <span className="truncate text-text-muted">
+                      {getHostname(item.keep_url)}
+                    </span>
+                  </div>
                   <a
                     href={item.keep_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="truncate underline-offset-2 hover:underline"
+                    className="shrink-0 text-text-secondary underline-offset-2 hover:underline"
                   >
-                    원문 보기
+                    {item.estimated_read_minutes}분 · 원문 ↗
                   </a>
                 </header>
-                <div className="prose prose-sm max-w-none dark:prose-invert">
+
+                {/* 진짜 콘텐츠 제목 */}
+                {displayTitle ? (
+                  <h2
+                    className="text-headline font-bold leading-tight tracking-tight text-text-primary"
+                    style={{ textWrap: "balance" }}
+                  >
+                    {displayTitle}
+                  </h2>
+                ) : null}
+
+                {/* 요약 본문 — Heureum prose */}
+                <div className="prose-heureum max-w-none">
                   <ReactMarkdown rehypePlugins={[rehypeSanitize]}>
                     {item.summary_markdown}
                   </ReactMarkdown>
                 </div>
-                <footer className="flex items-center justify-end border-t pt-3">
+
+                <footer className="flex items-center justify-end border-t border-divider pt-3">
                   <ReadActionBar
                     itemId={item.id}
                     keepId={item.keep_id}
