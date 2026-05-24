@@ -28,7 +28,7 @@ export function KeepLimitModal({ open, onOpenChange }: KeepLimitModalProps) {
         <DialogHeader>
           <DialogTitle>큐가 가득 찼어요</DialogTitle>
           <DialogDescription>
-            쌓아둔 콘텐츠를 먼저 소화한 뒤 다시 추가할 수 있어요. 다 읽은 것은
+            쌓인 콘텐츠를 먼저 비워내야 다시 추가할 수 있어요. 다 읽은 건
             자동으로 큐에서 빠집니다.
           </DialogDescription>
         </DialogHeader>
@@ -37,7 +37,7 @@ export function KeepLimitModal({ open, onOpenChange }: KeepLimitModalProps) {
             나중에
           </Button>
           <Button onClick={() => router.push("/curate")}>
-            지금 큐레이션 시작
+            비우러 가기
           </Button>
         </DialogFooter>
       </DialogContent>

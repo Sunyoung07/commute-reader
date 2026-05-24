@@ -152,7 +152,7 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
 
   const startCuration = () => {
     if (queueCount === 0) {
-      toast.error("큐에 콘텐츠가 없어요. 먼저 Keep에 URL을 추가하세요.");
+      toast.error("큐가 비어있어요. 먼저 키핑해주세요.");
       return;
     }
     const mode: "route" | "manual" = selectedRouteId ? "route" : "manual";
@@ -170,16 +170,16 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
         });
         const json = await res.json();
         if (!res.ok) {
-          toast.error(json?.error?.message ?? "큐레이션 실패");
+          toast.error(json?.error?.message ?? "준비 실패");
           return;
         }
         const { id, item_count, requested_count, failed_count } = json.data;
         if (failed_count > 0) {
           toast.warning(
-            `${requested_count}개 중 ${failed_count}개는 본문 추출 실패로 제외됐어요. ${item_count}개로 큐레이션 진행합니다.`
+            `${requested_count}개 중 ${failed_count}개는 본문 추출 실패로 제외됐어요. ${item_count}개로 진행합니다.`
           );
         } else {
-          toast.success("큐레이션을 생성했어요.");
+          toast.success("준비 완료! 비우러 가요.");
         }
         router.push(`/reader/${id}`);
       } catch (err) {
@@ -373,7 +373,7 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
             disabled={maxCount <= 1}
           />
           <p className="text-xs text-muted-foreground">
-            큐의 오래된 콘텐츠부터 자동 선택돼요.
+            오래된 것부터 자동 선택해요.
           </p>
         </div>
       </section>
@@ -415,12 +415,12 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
         className="w-full"
         size="lg"
       >
-        {isCurating ? "큐레이션 만드는 중..." : "큐레이션 만들기"}
+        {isCurating ? "정거장 준비 중..." : "비우러 가기"}
       </Button>
 
       {queueCount === 0 && (
         <p className="text-center text-sm text-muted-foreground">
-          큐가 비어있어요. 먼저 Keep에 URL을 추가하세요.
+          큐가 비어있어요. 먼저 Keep에 키핑해주세요.
         </p>
       )}
     </div>

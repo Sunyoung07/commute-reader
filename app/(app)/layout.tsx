@@ -35,9 +35,9 @@ export default async function AppLayout({
           <div className="flex items-center justify-between py-3">
             <Link
               href="/keep"
-              className="font-semibold hover:opacity-80"
+              className="text-caption font-bold uppercase tracking-[1.5px] text-text-primary hover:opacity-80"
             >
-              commute reader
+              흐름 ↗
             </Link>
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground">

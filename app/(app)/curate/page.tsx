@@ -9,7 +9,7 @@ import { listSavedRoutes } from "@/lib/db/queries/saved-routes";
 import { CurateForm } from "@/components/app/curate/CurateForm";
 
 export const metadata = {
-  title: "큐레이션 — commute reader",
+  title: "비우러 가기 — 흐름",
 };
 
 export default async function CuratePage() {
@@ -27,9 +27,18 @@ export default async function CuratePage() {
   return (
     <main className="space-y-5">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold">큐레이션</h1>
-        <p className="text-sm text-muted-foreground">
-          이동 시간에 맞춰 큐의 콘텐츠를 동적 압축률로 요약합니다.
+        <h1
+          className="font-bold tracking-tight text-text-primary"
+          style={{
+            fontSize: "var(--text-display)",
+            letterSpacing: "-0.5px",
+            textWrap: "balance",
+          }}
+        >
+          오늘, <span className="text-accent-fg">얼마나</span> 비워볼까요?
+        </h1>
+        <p className="text-meta text-text-muted">
+          이동 시간에 맞춰 콘텐츠를 가볍게 비웁니다.
         </p>
       </header>
 

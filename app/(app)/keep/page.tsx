@@ -14,7 +14,7 @@ import { KeepList } from "@/components/app/keep/KeepList";
 import { KeepStatusCounter } from "@/components/app/keep/KeepStatusCounter";
 
 export const metadata = {
-  title: "Keep — commute reader",
+  title: "Keep — 흐름",
 };
 
 export default async function KeepPage() {
@@ -34,9 +34,14 @@ export default async function KeepPage() {
   return (
     <main className="space-y-5">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold">Keep</h1>
-        <p className="text-sm text-muted-foreground">
-          평소 콘텐츠를 쌓아두면 이동 시점에 큐레이션됩니다.
+        <h1
+          className="font-bold tracking-tight text-text-primary"
+          style={{ fontSize: "var(--text-display)", letterSpacing: "-0.5px" }}
+        >
+          Keep
+        </h1>
+        <p className="text-meta text-text-muted">
+          평소 키핑해두면 출퇴근 길에 가볍게 비워내요.
         </p>
       </header>
 

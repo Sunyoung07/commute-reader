@@ -25,17 +25,17 @@ export function ReadActionBar({
 
   if (readStatus === "read") {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+      <span className="inline-flex items-center gap-1 text-meta font-semibold text-accent-fg">
         <Check className="h-3.5 w-3.5" />
-        다 읽음
+        비웠음
       </span>
     );
   }
   if (readStatus === "skipped") {
     return (
-      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+      <span className="inline-flex items-center gap-1 text-meta text-text-muted">
         <X className="h-3.5 w-3.5" />
-        스킵
+        건너뜀
       </span>
     );
   }
@@ -49,7 +49,7 @@ export function ReadActionBar({
       });
       if (result.ok) {
         toast.success(
-          status === "read" ? "다 읽음 처리됐어요." : "스킵됐어요."
+          status === "read" ? "비웠어요." : "건너뛰었어요."
         );
       } else {
         toast.error(result.error);
@@ -68,7 +68,7 @@ export function ReadActionBar({
         className="text-muted-foreground"
       >
         <X className="mr-1 h-3.5 w-3.5" />
-        스킵
+        건너뛰기
       </Button>
       <Button
         type="button"
@@ -77,7 +77,7 @@ export function ReadActionBar({
         disabled={isPending}
       >
         <Check className="mr-1 h-3.5 w-3.5" />
-        다 읽음
+        비우기
       </Button>
     </div>
   );
