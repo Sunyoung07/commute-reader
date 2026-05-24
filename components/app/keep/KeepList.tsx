@@ -1,8 +1,10 @@
-// 큐된 keep 목록 — title 없으면 hostname fallback. 각 카드에 삭제(X) 버튼.
+// 큐된 keep 목록 — title 없으면 hostname fallback. SourceDot으로 출처 시각화.
+// Heureum 톤: paper card + divider + radius-2xl.
 
 import type { KeepRow } from "@/lib/db/types";
 import { getHostname } from "@/lib/utils/url";
 import { KeepDeleteButton } from "@/components/app/keep/KeepDeleteButton";
+import { SourceDot } from "@/components/app/heureum/SourceDot";
 
 interface KeepListProps {
   keeps: KeepRow[];
@@ -11,46 +13,33 @@ interface KeepListProps {
 export function KeepList({ keeps }: KeepListProps) {
   if (keeps.length === 0) {
     return (
-      <div className="rounded-md border border-dashed py-10 text-center text-sm text-muted-foreground">
-        키핑된 콘텐츠가 없어요. 위에 URL을 붙여넣어 시작해보세요.
+      <div className="rounded-2xl border border-dashed border-divider py-10 text-center text-meta text-text-muted">
+        아직 키핑된 게 없어요. 위에 URL을 붙여넣어 시작해보세요.
       </div>
     );
   }
 
   return (
-    <ul className="space-y-2">
-      {keeps.map((keep, i) => (
+    <ul className="space-y-2.5">
+      {keeps.map((keep) => (
         <li
           key={keep.id}
-          className="rounded-md border bg-card px-3 py-2.5 text-sm"
+          className="rounded-2xl border border-divider bg-surface-card px-4 py-3.5 transition-colors"
         >
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-mono text-muted-foreground">
-              {i + 1}
-            </span>
+          <div className="flex items-center gap-3">
+            <SourceDot url={keep.url} size={28} />
             <div className="min-w-0 flex-1 space-y-1">
-              <p className="truncate font-medium">
+              <p className="truncate text-body font-semibold text-text-primary">
                 {keep.title ?? getHostname(keep.url)}
               </p>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span
-                  className={
-                    keep.content_type === "youtube"
-                      ? "rounded bg-red-100 px-1.5 py-0.5 text-red-700 dark:bg-red-950 dark:text-red-300"
-                      : "rounded bg-blue-100 px-1.5 py-0.5 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
-                  }
-                >
-                  {keep.content_type === "youtube" ? "YouTube" : "글"}
-                </span>
-                <a
-                  href={keep.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="truncate underline-offset-2 hover:underline"
-                >
-                  {getHostname(keep.url)}
-                </a>
-              </div>
+              <a
+                href={keep.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block truncate text-meta text-text-muted underline-offset-2 hover:underline"
+              >
+                {getHostname(keep.url)}
+              </a>
             </div>
             <KeepDeleteButton keepId={keep.id} />
           </div>

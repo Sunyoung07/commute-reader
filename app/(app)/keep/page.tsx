@@ -36,12 +36,24 @@ export default async function KeepPage() {
       <header className="space-y-1">
         <h1
           className="font-bold tracking-tight text-text-primary"
-          style={{ fontSize: "var(--text-display)", letterSpacing: "-0.5px" }}
+          style={{
+            fontSize: "var(--text-display)",
+            letterSpacing: "-0.5px",
+            textWrap: "balance",
+          }}
         >
-          Keep
+          {count === 0 ? (
+            "오늘 키핑한 게 없어요."
+          ) : (
+            <>
+              <span className="text-accent-fg">{count}개</span>가 쌓여 있어요.
+            </>
+          )}
         </h1>
         <p className="text-meta text-text-muted">
-          평소 키핑해두면 출퇴근 길에 가볍게 비워내요.
+          {count === 0
+            ? "이동 시간 전에 가볍게 쌓아둘까요?"
+            : "이번 출근길에 가볍게?"}
         </p>
       </header>
 

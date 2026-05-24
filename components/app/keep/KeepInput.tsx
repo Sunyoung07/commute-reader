@@ -40,7 +40,7 @@ export function KeepInput({ limitReached: initialLimitReached }: KeepInputProps)
 
         if (!res.ok) {
           const code = json?.error?.code;
-          const message = json?.error?.message ?? "추가에 실패했어요.";
+          const message = json?.error?.message ?? "키핑 실패";
           if (code === "DUPLICATE_KEEP") {
             toast.info(message);
           } else {
@@ -52,9 +52,9 @@ export function KeepInput({ limitReached: initialLimitReached }: KeepInputProps)
         // 성공
         setUrl("");
         if (json.softWarning) {
-          toast.warning("곧 큐 한도예요. 다음 이동 때 한 번 돌려보세요.");
+          toast.warning("곧 한도예요. 다음 이동 때 비우러 가요.");
         } else {
-          toast.success("Keep에 추가됐어요.");
+          toast.success("키핑했어요.");
         }
         router.refresh();
       } catch (err) {
@@ -71,14 +71,14 @@ export function KeepInput({ limitReached: initialLimitReached }: KeepInputProps)
           type="url"
           inputMode="url"
           autoComplete="off"
-          placeholder="https://... URL 붙여넣기"
+          placeholder="https:// URL을 붙여넣어 키핑하기"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           disabled={isPending}
           required
         />
         <Button type="submit" disabled={isPending || !url.trim()}>
-          {isPending ? "추가 중..." : "추가"}
+          {isPending ? "키핑 중..." : "키핑"}
         </Button>
       </form>
       <KeepLimitModal open={modalOpen} onOpenChange={setModalOpen} />

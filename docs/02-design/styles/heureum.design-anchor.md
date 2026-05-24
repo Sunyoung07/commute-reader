@@ -48,14 +48,17 @@
 
 ### 5.1 Mode (light 우선)
 ```css
---cream:         #F5F1E6;   /* 배경 (따뜻한 크림) */
---paper:         #FBF8EF;   /* 카드 */
---ink:           #1A1816;   /* 본문 (그래파이트) */
---ink2:          #3D3833;   /* 보조 텍스트 */
---muted:         #8C857B;   /* 캡션 */
---line:          #E5DDC9;   /* 보더 */
+--cream:              #F5F1E6;   /* 배경 (따뜻한 크림) */
+--paper:              #FBF8EF;   /* 카드 */
+--ink:                #1A1816;   /* 본문 (그래파이트) */
+--ink2:               #3D3833;   /* 보조 텍스트 */
+--muted-foreground:   #8C857B;   /* 캡션·meta */
+--muted:              #EFECE2;   /* sub-section (cream보다 한 단계 어둠) */
+--line:               #E5DDC9;   /* 보더·divider */
 --shadow-strong: rgba(26,24,22,0.18);
 ```
+
+> v1.0에서 `--muted: #8C857B`로 적힌 부분은 사실 `--muted-foreground` (caption 색)였음. v1.2에서 정정. `--muted`는 surface-soft 역할 (`#EFECE2`).
 
 ### 5.2 Accent (tangerine)
 ```css
@@ -219,26 +222,34 @@ font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-se
 - **3c 결정 보류**: 진화 (preset 칩만 추가) vs 재설계
 
 ### 10.2 리딩 (`/reader/[id]`)
-- **현재**: 모든 카드 세로 스크롤 + react-markdown + prose CSS + ReaderProgress (1px bar)
-- **차용**:
-  - ReaderProgress → `<Track>` 교체 (정거장 dot)
-  - 상단 "X분 남음" + 빨간 pulse dot
-  - 각 카드 헤더: SourceDot + origin meta + 압축 strip ("8,400자 → 2,100자 · 75%")
-  - **markdown 출력 구조 분기** (prompt 단):
+- **현재**: 모든 카드 세로 스크롤 + react-markdown + prose CSS + Track 진행도
+- **차용** (V1 적용):
+  - ✅ ReaderProgress → `<Track>` 교체 (정거장 dot)
+  - ✅ 상단 "X분 남음" + 빨간 pulse dot
+  - ✅ 각 카드 헤더: SourceDot + origin meta + (분 · 원문 ↗)
+  - ✅ prose CSS 커스터마이즈: blockquote 좌측 탠저린 바, ol/ul marker tang, h1~h4 강조
+  - ✅ 각 카드 footer: "건너뛰기" / "비우기" (chapter form 적합)
+  - 🟡 **markdown 출력 구조 분기** (prompt 단) — Task #10 보류 (module-8 충돌 회피):
     - <3분/콘텐츠: flat 1~2문단 (현재 그대로)
     - 3~7분/콘텐츠: `### TL;DR` + `1./2./3.` 핵심 + `>` 인용 1개
     - 7분+/콘텐츠: 위 + 섹션 헤더
-  - prose CSS 커스터마이즈: h3는 TL;DR 라벨처럼, blockquote는 좌측 탠저린 바
-  - CTA "다음 정거장 →" / 마지막 카드는 "마지막 정거장"
-- **V2**: carriage 형태 (한 화면 한 정거장 + 가로 swipe), 다음 정거장 prefetch
+- **V2 (skip)**:
+  - 압축 strip ("8,400자 → 2,100자 · 75%") — `keeps.body_chars` 컬럼 부재. 컬럼 추가하면 가능.
+  - CTA "다음 정거장 →" — carriage form (한 화면 한 정거장 + 가로 swipe)에서 의미 있음. chapter form은 카드별 "비우기"가 더 자연스러움.
+  - Carriage 형태 Reader (다음 정거장 prefetch 포함)
 
 ### 10.3 홈 / 큐 (`/keep`)
 - **현재**: KeepInput + KeepList + KeepStatusCounter + KeepLimitModal
-- **차용** (낮은 우선순위):
-  - 헤드라인: "N개가 쌓여 있어요. 이번 출근길에 가볍게?"
-  - 큐 리스트에 SourceDot 적용
-  - 빈 큐 일러스트 (V2)
-  - 추천 흐름 카드 (V2 — saved_routes + 자동 추천 알고리즘 필요)
+- **차용** (V1 적용):
+  - ✅ 헤드라인 동적: 0개 = "오늘 키핑한 게 없어요." / 1개+ = "**N개**가 쌓여 있어요. 이번 출근길에 가볍게?"
+  - ✅ KeepList에 SourceDot 적용 (인덱스 번호 dot → favicon)
+  - ✅ KeepList 카드 Heureum 톤 (rounded-2xl, border-divider, bg-surface-card)
+  - ✅ "글/YouTube" 텍스트 뱃지 제거 (SourceDot이 시각 식별자 대체)
+  - ✅ KeepStatusCounter 평시 숨김, 한도 임박/도달 시 tang-soft alert
+  - ✅ KeepInput 카피 통일: "추가" → "키핑", toast "키핑했어요"
+- **V2 (skip)**:
+  - 빈 큐 일러스트
+  - 추천 흐름 카드 (saved_routes + 자동 추천 알고리즘)
 
 ### 10.4 완료 (`/reader/[id]` 종료 시)
 - **현재**: 🎉 + "큐레이션 완료" + 완독률 + 버튼 2개
@@ -258,10 +269,12 @@ font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-se
 - ✅ Tangerine 1팔레트, light mode
 - ✅ Pretendard 적용
 - ✅ Track 컴포넌트 + SourceDot (favicon 하이브리드)
-- ✅ Reader markdown 구조 분기 (prompt 가이드)
+- ✅ Reader UI (Track 진행도, 카드 헤더 SourceDot, prose-heureum)
 - ✅ 완료 화면 큐 변화 시각화
-- ✅ 카피 톤 통일
+- ✅ 카피 톤 통일 (14곳)
 - ✅ Keep 추가 시 title fetch (OpenGraph + YouTube oEmbed) — 시안의 진짜 콘텐츠 제목 표시 재현
+- ✅ /keep 페이지 시안 톤 (헤드라인 동적, KeepList SourceDot, 카드 톤, Counter 평시 숨김)
+- 🟡 Reader markdown 구조 분기 (prompt 가이드) — Task #10 보류 (module-8 충돌 회피)
 - 🟡 세션 설정 preset 칩 (3c 결정 보류)
 
 ### V2 (skip)
@@ -386,3 +399,4 @@ Layer 7. Style guide page   — /styles       (살아있는 카탈로그)
 |---|---|
 | 2026-05-24 | v1.0 작성. 시안 핸드오프 번들 v3 기준 anchor 잠금. |
 | 2026-05-24 | v1.1 — V1 범위에 "Keep title fetch" 추가 (lib/fetchers/og-title.ts 구현 완료). |
+| 2026-05-25 | v1.2 — 갭 검토 후 명확화: §5.1 `--muted` → `--muted-foreground` 정정, §10.2 Reader 압축 strip / "다음 정거장 →" CTA를 V2로 이동, §10.3 /keep 시안 톤 V1 적용 완료 표시, §11 V1 진행 상황 갱신. |

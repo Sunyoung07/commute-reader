@@ -1,4 +1,6 @@
-// Keep 큐 상태 표시 — 현재 N / 한도. 12 이상 노란색, 15 이상 빨간색.
+// Keep 큐 상태 — 한도 임박/도달 시에만 표시.
+// 평시 카운트는 페이지 헤드라인 "N개가 쌓여 있어요"가 담당.
+// Heureum 톤: tang-soft + accent-fg (raw red/amber 색 X).
 
 import { cn } from "@/lib/utils";
 
@@ -16,31 +18,32 @@ export function KeepStatusCounter({
   const isHard = count >= hardLimit;
   const isSoft = !isHard && count >= softWarn;
 
+  // 평시엔 위젯 자체를 표시하지 않음 (헤드라인이 카운트 담당)
+  if (!isHard && !isSoft) return null;
+
   return (
     <div
       className={cn(
-        "rounded-md border px-3 py-2 text-sm",
-        isHard && "border-red-300 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-100",
-        isSoft && "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100",
-        !isSoft && !isHard && "border-muted bg-muted/30 text-muted-foreground"
+        "rounded-2xl border bg-accent-bg-soft px-4 py-3",
+        isHard ? "border-accent-fg" : "border-divider"
       )}
     >
-      <div className="flex items-center justify-between">
-        <span>큐</span>
-        <span className="font-mono">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-meta font-semibold text-accent-fg">
+          {isHard ? "큐가 가득 찼어요" : "곧 한도예요"}
+        </span>
+        <span
+          className="text-caption font-bold tracking-[0.5px] text-text-secondary"
+          style={{ fontVariantNumeric: "tabular-nums" }}
+        >
           {count} / {hardLimit}
         </span>
       </div>
-      {isSoft && (
-        <p className="mt-1 text-xs">
-          곧 한도예요. 다음 이동 때 한 번 큐레이션을 돌려보세요.
-        </p>
-      )}
-      {isHard && (
-        <p className="mt-1 text-xs">
-          큐가 가득 찼어요. 지금 큐레이션을 시작해 콘텐츠를 소화하세요.
-        </p>
-      )}
+      <p className="mt-1 text-meta text-text-secondary">
+        {isHard
+          ? "비워야 더 키핑할 수 있어요."
+          : "다음 이동 때 가볍게 비워볼까요?"}
+      </p>
     </div>
   );
 }
