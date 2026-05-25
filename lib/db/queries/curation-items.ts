@@ -16,6 +16,8 @@ export async function insertCurationItems(
     summary_markdown: string;
     estimated_read_minutes: number;
     order_index: number;
+    /** 원본 본문 자수 (압축 strip 시각화용) */
+    original_chars?: number | null;
   }>
 ): Promise<CurationItemRow[]> {
   if (items.length === 0) return [];

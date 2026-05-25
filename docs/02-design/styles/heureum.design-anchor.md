@@ -233,19 +233,19 @@ font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-se
 ### 10.2 리딩 (`/reader/[id]`)
 - **현재**: 모든 카드 세로 스크롤 + react-markdown + prose CSS + Track 진행도
 - **차용** (V1 적용):
-  - ✅ ReaderProgress → `<Track>` 교체 (정거장 dot)
-  - ✅ 상단 "X분 남음" + 빨간 pulse dot
+  - ✅ ReaderProgress → `<Track>` 교체 (정거장 dot) + mm:ss 카운트다운 (v1.8)
+  - ✅ 상단 "mm:ss 남음" + 빨간 pulse dot
   - ✅ 각 카드 헤더: SourceDot + origin meta + (분 · 원문 ↗)
   - ✅ prose CSS 커스터마이즈: blockquote 좌측 탠저린 바, ol/ul marker tang, h1~h4 강조
   - ✅ 각 카드 footer: "건너뛰기" / "비우기" (chapter form 적합)
-  - 🟡 **markdown 출력 구조 분기** (prompt 단) — Task #10 보류 (module-8 충돌 회피):
-    - <3분/콘텐츠: flat 1~2문단 (현재 그대로)
-    - 3~7분/콘텐츠: `### TL;DR` + `1./2./3.` 핵심 + `>` 인용 1개
-    - 7분+/콘텐츠: 위 + 섹션 헤더
+  - ✅ **markdown 출력 구조 분기** (prompt v0.8 — Task #10 완료):
+    - <3분/콘텐츠: flat (TL;DR 카드 불필요)
+    - 3~5분/콘텐츠: `### TL;DR` + `1./2./3.` 핵심 + `>` 인용 1개
+    - 5~7분/콘텐츠: + `### 섹션 헤더`로 흐름 분할
+  - ✅ **압축 strip** "8,400자 → 2,100자 · 75%↓" (v1.9) — `curation_items.original_chars` 신규 컬럼. 마이그레이션 후 새 큐레이션부터 적용. 기존 데이터는 strip 자동 숨김 (null fallback).
 - **V2 (skip)**:
-  - 압축 strip ("8,400자 → 2,100자 · 75%") — `keeps.body_chars` 컬럼 부재. 컬럼 추가하면 가능.
-  - CTA "다음 정거장 →" — carriage form (한 화면 한 정거장 + 가로 swipe)에서 의미 있음. chapter form은 카드별 "비우기"가 더 자연스러움.
-  - Carriage 형태 Reader (다음 정거장 prefetch 포함)
+  - CTA "다음 정거장 →" — carriage form 한정
+  - Carriage 형태 Reader (한 화면 한 정거장 + 가로 swipe + prefetch)
 
 ### 10.3 홈 / 큐 (`/keep`)
 - **현재**: KeepInput + KeepList + KeepStatusCounter + KeepLimitModal
@@ -297,7 +297,9 @@ font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-se
 - ✅ /curate Slider tang + 카드화 + heading·숫자 톤 + CTA shadow + alert Heureum
 - ✅ /curate **Step 3c Option B** (즐겨찾기 UI 제외) — AutoTimePill + ± 카운터 + 결과 인디케이터 + CarriageRow
 - ✅ /signin·signup (auth) layout 브랜드 + heading + 친근 카피 + raw 색 제거 + 링크 tang
-- 🟡 Reader markdown 구조 분기 (prompt 가이드) — Task #10 보류 (module-8 충돌 회피)
+- ✅ Reader markdown 구조 분기 (prompt v0.8 — TL;DR + 핵심 + 인용 + 섹션 헤더, Task #10 완료)
+- ✅ 무드 자동 caption (`MoodLabel` — /curate·/keep 헤더에 "출근길이에요 · 오전 8:14")
+- ✅ Reader 압축 strip ("8,400자 → 2,100자 · 75%↓" — `curation_items.original_chars` migration 0002)
 - 🟡 preset 칩 (즐겨찾기 UI) — V2 (사용자 결정 — 신중한 디자인 후)
 
 ### V2 (skip)
@@ -429,3 +431,4 @@ Layer 7. Style guide page   — /styles       (살아있는 카탈로그)
 | 2026-05-25 | v1.6 — Option α 갭 수정: 좌표 확정 전(`hasRoute === false`) ResultIndicator·BoxWarning·CarriageRow 미리보기 숨김. product 정체성("이동 컨텍스트 자동 입력 → 결과")과 일치. 산출 전엔 Route panel + Count panel + CTA만 표시. |
 | 2026-05-25 | v1.7 — CarriageRow 부분 정정 (v1.6 과조정 catch): CarriageRow는 "내가 키핑한 콘텐츠"라 좌표와 무관 → 항상 표시. 단 압축률 표시(`compression` prop)는 좌표 확정 후에만 전달. 막대 시각화(시안 §477~519)는 직관 약함 + 실제 본문 자수 미반영(`keeps.body_chars` 컬럼 부재)으로 제거. 대신 키핑 날짜(`relativeTimeFromNow(keep.created_at)` — "방금/N분 전/어제/N일 전/N주 전") 추가. neuro 신규 `lib/utils/relative-time.ts`. /styles §13 갱신. |
 | 2026-05-25 | v1.8 — 시안 매트릭스 점검 후 micro 갭 3건 보강: (1) ReaderProgress 시계 분 단위 → mm:ss 실시간 카운트다운 (client 컴포넌트 전환, setInterval 1초). (2) /keep KeepList 위 "전체 큐 · 가장 오래된 것부터" caption 추가. (3) ReaderEndScreen — 큐 변화 박스 아래 시안 §1099 "큐에 N개가 남아 있어요. 다음 출퇴근에 K개 정도 더?" 추천 (K = min(4, queueCountAfter)). |
+| 2026-05-25 | v1.9 — 핵심 가치 부합 보류 3건 해소: (1) Reader prompt 가이드 분기 v0.8 (Task #10) — 3~5분=TL;DR+핵심+인용, 5~7분=+섹션 헤더. wedge 기술적 심장 완성. (2) 무드 자동 caption (MoodLabel) — /curate·/keep 헤더에 시간대별 컨텍스트 (출근길/퇴근길/주말/시간). 시안 HEUREUM_MOODS 단순화 V1. (3) Reader 압축 strip — `curation_items.original_chars` 컬럼 추가 (migration 0002_body_chars.sql), curate orchestrator에서 본문 자수 저장, 카드 헤더에 "8,400자 → 2,100자 · 75%↓" tang-soft chip 표시. compressionStrip/formatChars 유틸. 기존 데이터 null fallback 안전. |

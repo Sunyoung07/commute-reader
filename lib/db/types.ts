@@ -56,4 +56,6 @@ export interface CurationItemRow {
   read_status: ReadStatus;
   order_index: number;
   created_at: string;
+  /** 큐레이션 시점 원본 본문 자수 (Jina markdown 또는 YouTube transcript). null = 마이그레이션 전 데이터 */
+  original_chars: number | null;
 }

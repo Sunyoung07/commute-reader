@@ -122,6 +122,11 @@ export async function POST(request: Request) {
       .filter((r): r is Extract<ExtractResult, { ok: false }> => !r.ok)
       .map((r) => ({ url: r.url, reason: r.reason }));
 
+    // 원본 본문 자수 — curation_items.original_chars로 저장 (압축 strip 시각화용)
+    const keepIdToBodyChars = new Map<string, number>(
+      validContents.map((c) => [c.keep_id, c.body.length]),
+    );
+
     if (validContents.length === 0) {
       throw new AppError(
         "EMPTY_QUEUE",
@@ -160,6 +165,7 @@ export async function POST(request: Request) {
         summary_markdown: item.summary_markdown,
         estimated_read_minutes: item.estimated_read_minutes,
         order_index: item.order_index ?? i,
+        original_chars: keepIdToBodyChars.get(item.keep_id) ?? null,
       }))
     );
 
