@@ -49,7 +49,7 @@ export function ReaderEndScreen({
             textWrap: "balance",
           }}
         >
-          후련하죠?
+          비웠어요.
         </h1>
       </div>
 

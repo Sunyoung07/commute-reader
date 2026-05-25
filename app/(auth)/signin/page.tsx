@@ -11,7 +11,7 @@ export default function SignInPage() {
         className="mb-2 font-bold tracking-tight text-text-primary"
         style={{ fontSize: "var(--text-display)", letterSpacing: "-0.5px" }}
       >
-        다시 만나요.
+        닉네임으로 로그인
       </h1>
       <p className="mb-6 text-meta text-text-muted">
         닉네임으로 로그인하면 바로 이어서 비울 수 있어요.

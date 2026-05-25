@@ -18,10 +18,10 @@ export interface Tier {
  * - 그 미만: 훑어보기 (제목 + 한 줄)
  */
 export function tierFromTime(perCardSec: number): Tier {
-  if (perCardSec >= 480) return { label: "원문 그대로", blurb: "여유롭게 깊게" };
-  if (perCardSec >= 300) return { label: "가볍게 요약", blurb: "핵심만 부드럽게" };
-  if (perCardSec >= 180) return { label: "한 입 크기", blurb: "출퇴근에 딱 좋은" };
-  if (perCardSec >= 90) return { label: "핵심만", blurb: "문장 단위로 압축" };
+  if (perCardSec >= 480) return { label: "원문 그대로", blurb: "원문 그대로 읽기" };
+  if (perCardSec >= 300) return { label: "가볍게 요약", blurb: "핵심 + 부연" };
+  if (perCardSec >= 180) return { label: "한 입 크기", blurb: "출퇴근용 짧은 요약" };
+  if (perCardSec >= 90) return { label: "핵심만", blurb: "한 문단 압축" };
   return { label: "훑어보기", blurb: "제목 + 한 줄" };
 }
 

@@ -40,7 +40,7 @@ export function KeepInput({ limitReached: initialLimitReached }: KeepInputProps)
 
         if (!res.ok) {
           const code = json?.error?.code;
-          const message = json?.error?.message ?? "키핑 실패";
+          const message = json?.error?.message ?? "키핑에 실패했어요.";
           if (code === "DUPLICATE_KEEP") {
             toast.info(message);
           } else {
@@ -59,7 +59,7 @@ export function KeepInput({ limitReached: initialLimitReached }: KeepInputProps)
         router.refresh();
       } catch (err) {
         console.error(err);
-        toast.error("네트워크 오류");
+        toast.error("연결이 끊겼어요. 다시 시도해주세요.");
       }
     });
   };

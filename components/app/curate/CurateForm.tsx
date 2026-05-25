@@ -332,7 +332,7 @@ export function CurateForm({
           어디로 가요?
         </h2>
 
-        <div className="space-y-2">
+        <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1.5">
             <Label
               htmlFor="origin"
@@ -359,7 +359,7 @@ export function CurateForm({
                   address: place.placeName ?? place.address,
                 });
               }}
-              placeholder="역 이름 — 예: 강남역, 신촌"
+              placeholder="예: 강남역"
               categoryGroupCode="SW8"
             />
           </div>
@@ -387,7 +387,7 @@ export function CurateForm({
                   address: place.placeName ?? place.address,
                 });
               }}
-              placeholder="역 이름 — 예: 강남역, 잠실"
+              placeholder="예: 시청역"
               categoryGroupCode="SW8"
             />
           </div>

@@ -20,7 +20,7 @@ interface PageProps {
 }
 
 export const metadata = {
-  title: "Reader — commute reader",
+  title: "Reader — 흐름",
 };
 
 export default async function ReaderPage({ params }: PageProps) {

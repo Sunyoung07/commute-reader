@@ -81,7 +81,7 @@ export function SignUpForm() {
         disabled={pending}
         style={{ boxShadow: "var(--shadow-strong)" }}
       >
-        {pending ? "잠시만요..." : "흐름 시작하기 →"}
+        {pending ? "가입 중..." : "흐름 시작하기 →"}
       </Button>
 
       <p className="text-center text-meta text-text-muted">

@@ -63,7 +63,7 @@ export function SignInForm() {
         disabled={pending}
         style={{ boxShadow: "var(--shadow-strong)" }}
       >
-        {pending ? "잠시만요..." : "로그인 →"}
+        {pending ? "로그인 중..." : "로그인 →"}
       </Button>
 
       <p className="text-center text-meta text-text-muted">

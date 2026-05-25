@@ -32,7 +32,7 @@ export function AppNav() {
             className={cn(
               "rounded-full px-4 py-1.5 text-meta transition-colors",
               isActive
-                ? "bg-accent-bg-soft font-semibold text-accent-fg shadow-soft"
+                ? "bg-surface-card font-semibold text-text-primary shadow-soft"
                 : "text-text-muted hover:text-text-primary"
             )}
           >

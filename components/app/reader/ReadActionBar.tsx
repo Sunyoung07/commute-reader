@@ -27,7 +27,7 @@ export function ReadActionBar({
     return (
       <span className="inline-flex items-center gap-1 text-meta font-semibold text-accent-fg">
         <Check className="h-3.5 w-3.5" />
-        비웠음
+        비웠어요
       </span>
     );
   }
@@ -35,7 +35,7 @@ export function ReadActionBar({
     return (
       <span className="inline-flex items-center gap-1 text-meta text-text-muted">
         <X className="h-3.5 w-3.5" />
-        건너뜀
+        건너뛰었어요
       </span>
     );
   }
