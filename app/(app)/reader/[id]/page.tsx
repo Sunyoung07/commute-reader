@@ -10,7 +10,6 @@ import { findCuration } from "@/lib/db/queries/curations";
 import { listCurationItems } from "@/lib/db/queries/curation-items";
 import { countQueued } from "@/lib/db/queries/keeps";
 import { getHostname } from "@/lib/utils/url";
-import { compressionStrip } from "@/lib/utils/format-chars";
 import { ReaderProgress } from "@/components/app/reader/ReaderProgress";
 import { ReadActionBar } from "@/components/app/reader/ReadActionBar";
 import { ReaderEndScreen } from "@/components/app/reader/ReaderEndScreen";
@@ -108,23 +107,9 @@ export default async function ReaderPage({ params }: PageProps) {
                     {displayTitle}
                   </h2>
                 ) : null}
-
-                {/* 압축 strip — "8,400자 → 2,100자 · 75%↓" */}
-                {(() => {
-                  const strip = compressionStrip(
-                    item.original_chars,
-                    item.summary_markdown.length,
-                  );
-                  if (!strip) return null;
-                  return (
-                    <div
-                      className="inline-flex items-center gap-1 rounded-full bg-accent-bg-soft px-2.5 py-0.5 text-caption font-bold text-accent-fg"
-                      style={{ fontVariantNumeric: "tabular-nums" }}
-                    >
-                      {strip}
-                    </div>
-                  );
-                })()}
+                {/* 압축 strip 제거 (v1.10): ResultIndicator의 시간 기반 compression과 자수 기반이 의미 충돌
+                    → 사용자 혼란. Reader 카드 헤더의 "N분 · 원문 ↗"가 시간 정보 충분.
+                    DB 컬럼 original_chars·migration·format-chars 유틸은 V2 가능성 위해 보존. */}
 
                 {/* 요약 본문 — Heureum prose */}
                 <div className="prose-heureum max-w-none">
