@@ -57,26 +57,27 @@ export function ReadActionBar({
     });
   };
 
+  // 모바일 hit area: Apple HIG 44px·CLAUDE.md §14 한 손 조작 기준.
+  // 두 버튼을 footer 폭 전체로 분할(flex-1) → 엄지 도달 영역 최대화.
   return (
-    <div className="flex gap-2">
+    <div className="flex w-full gap-2">
       <Button
         type="button"
-        variant="ghost"
-        size="sm"
+        variant="outline"
         onClick={() => mark("skipped")}
         disabled={isPending}
-        className="text-muted-foreground"
+        className="h-11 flex-1 text-sm text-text-muted"
       >
-        <X className="mr-1 h-3.5 w-3.5" />
+        <X className="mr-1 h-4 w-4" />
         건너뛰기
       </Button>
       <Button
         type="button"
-        size="sm"
         onClick={() => mark("read")}
         disabled={isPending}
+        className="h-11 flex-1 text-sm"
       >
-        <Check className="mr-1 h-3.5 w-3.5" />
+        <Check className="mr-1 h-4 w-4" />
         비우기
       </Button>
     </div>
