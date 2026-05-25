@@ -33,7 +33,7 @@ export async function signInAction(
   });
 
   if (error) {
-    return { errors: { form: "닉네임 또는 비밀번호가 일치하지 않습니다." } };
+    return { errors: { form: "닉네임 또는 비밀번호가 일치하지 않아요." } };
   }
 
   redirect("/keep");

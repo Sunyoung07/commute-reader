@@ -30,7 +30,7 @@ export async function markItemReadAction(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: "로그인이 필요합니다." };
+  if (!user) return { ok: false, error: "로그인이 필요해요." };
 
   try {
     await updateItemReadStatus(parsed.data.item_id, parsed.data.status);

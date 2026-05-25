@@ -11,7 +11,7 @@ import { nicknameToEmail, validateNickname } from "@/lib/auth/nickname";
 const SignUpSchema = z
   .object({
     nickname: z.string().min(1, "닉네임을 입력하세요."),
-    password: z.string().min(8, "비밀번호는 최소 8자 이상이어야 합니다."),
+    password: z.string().min(8, "비밀번호는 8자 이상이어야 해요."),
     passwordConfirm: z.string().min(1, "비밀번호 확인을 입력하세요."),
   })
   .refine((d) => d.password === d.passwordConfirm, {

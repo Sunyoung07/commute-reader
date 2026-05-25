@@ -37,7 +37,7 @@ export async function saveRouteAction(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: "로그인이 필요합니다." };
+  if (!user) return { ok: false, error: "로그인이 필요해요." };
 
   try {
     await insertSavedRoute({
@@ -68,7 +68,7 @@ export async function deleteSavedRouteAction(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: "로그인이 필요합니다." };
+  if (!user) return { ok: false, error: "로그인이 필요해요." };
 
   try {
     await deleteSavedRoute(routeId, user.id);

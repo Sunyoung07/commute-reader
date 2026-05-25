@@ -27,7 +27,7 @@ export async function removeKeepAction(keepId: string): Promise<ActionResult> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return { ok: false, error: "로그인이 필요합니다." };
+    return { ok: false, error: "로그인이 필요해요." };
   }
 
   try {

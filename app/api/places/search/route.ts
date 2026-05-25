@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
-      throw new AppError("UNAUTHORIZED", "로그인이 필요합니다.");
+      throw new AppError("UNAUTHORIZED", "로그인이 필요해요.");
     }
 
     const body = await request.json().catch(() => ({}));

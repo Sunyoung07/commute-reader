@@ -31,6 +31,13 @@ interface AddressAutocompleteProps {
   disabled?: boolean;
   /** 카카오 category_group_code 필터 (예: "SW8" 지하철역). v1.12 — 역 한정 검색 */
   categoryGroupCode?: string;
+  /** dropdown anchor 방향. 2열 grid에서 좁은 input에 dropdown이 잘리는 것 방지용. v1.13.
+   *  'left' (default) — 좌측 anchor + 우측으로 펼침 (출발지 input에 적합)
+   *  'right' — 우측 anchor + 좌측으로 펼침 (도착지 input에 적합)
+   *  넓이는 sibling input + gap까지 합쳐서 사용 (style의 width). */
+  dropdownAlign?: "left" | "right";
+  /** dropdown width override. default '100%' (input 너비만). 2열 모드에서 'calc(200% + 0.5rem)' 등으로 확장. */
+  dropdownWidth?: string;
 }
 
 const DEBOUNCE_MS = 300;
@@ -44,6 +51,8 @@ export function AddressAutocomplete({
   placeholder,
   disabled,
   categoryGroupCode,
+  dropdownAlign = "left",
+  dropdownWidth,
 }: AddressAutocompleteProps) {
   const [results, setResults] = useState<Place[]>([]);
   const [open, setOpen] = useState(false);
@@ -148,7 +157,13 @@ export function AddressAutocomplete({
         autoComplete="off"
       />
       {open && (loading || results.length > 0) && (
-        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-xl border border-divider bg-surface-card shadow-lg">
+        <div
+          className="absolute top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-xl border border-divider bg-surface-card shadow-lg"
+          style={{
+            ...(dropdownAlign === "right" ? { right: 0 } : { left: 0 }),
+            width: dropdownWidth ?? "100%",
+          }}
+        >
           {loading && results.length === 0 ? (
             <div className="px-3 py-3 text-meta text-text-muted">
               검색 중...

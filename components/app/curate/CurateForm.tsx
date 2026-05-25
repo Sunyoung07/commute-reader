@@ -196,7 +196,7 @@ export function CurateForm({
         });
         const json = await res.json();
         if (!res.ok) {
-          toast.error(json?.error?.message ?? "시간 산출 실패");
+          toast.error(json?.error?.message ?? "이동 시간 계산에 실패했어요.");
           return;
         }
         const {
@@ -216,7 +216,7 @@ export function CurateForm({
         );
       } catch (err) {
         console.error(err);
-        toast.error("네트워크 오류");
+        toast.error("연결이 끊겼어요. 다시 시도해주세요.");
       }
     });
   };
@@ -256,7 +256,7 @@ export function CurateForm({
         });
         const json = await res.json();
         if (!res.ok) {
-          toast.error(json?.error?.message ?? "준비 실패");
+          toast.error(json?.error?.message ?? "준비에 실패했어요.");
           return;
         }
         const { id, item_count, requested_count, failed_count, failed_urls } =
@@ -289,7 +289,7 @@ export function CurateForm({
         router.push(`/reader/${id}`);
       } catch (err) {
         console.error(err);
-        toast.error("네트워크 오류");
+        toast.error("연결이 끊겼어요. 다시 시도해주세요.");
       }
     });
   };
@@ -361,6 +361,8 @@ export function CurateForm({
               }}
               placeholder="예: 강남역"
               categoryGroupCode="SW8"
+              dropdownAlign="left"
+              dropdownWidth="calc(200% + 0.5rem)"
             />
           </div>
           <div className="space-y-1.5">
@@ -389,6 +391,8 @@ export function CurateForm({
               }}
               placeholder="예: 시청역"
               categoryGroupCode="SW8"
+              dropdownAlign="right"
+              dropdownWidth="calc(200% + 0.5rem)"
             />
           </div>
         </div>
