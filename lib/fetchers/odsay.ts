@@ -125,11 +125,15 @@ export async function fetchOdsayRoute(input: {
   }
 
   // ODsay는 SX=경도, SY=위도 (lng/lat) 순서 — 우리 lat/lng와 매핑 주의
+  // SearchPathType=3 — 지하철만. default(0=전체)는 시간 최단인 직행 버스를 우선 반환해
+  // 강남↔시청 같은 케이스에서 2호선 18분 대신 402번 버스 21정거장 39분이 나오는 문제 차단.
+  // 제품 정체성 "출퇴근 지하철"과도 일관.
   const params = new URLSearchParams({
     SX: String(input.origin.lng),
     SY: String(input.origin.lat),
     EX: String(input.destination.lng),
     EY: String(input.destination.lat),
+    SearchPathType: "3",
     apiKey,
   });
   const url = `${ODSAY_ENDPOINT}?${params.toString()}`;
