@@ -91,8 +91,6 @@ async function handleSave() {
     });
     const json = await res.json().catch(() => ({}));
 
-    messageEl.classList.remove("hidden");
-
     if (res.ok) {
       if (json.softWarning) {
         showMessage(
@@ -123,7 +121,6 @@ async function handleSave() {
     }
   } catch (err) {
     console.error(err);
-    messageEl.classList.remove("hidden");
     showMessage("네트워크 오류 — 인터넷 연결 또는 로그인 상태 확인", "error");
   } finally {
     saveBtn.disabled = false;
