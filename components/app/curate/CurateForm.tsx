@@ -406,7 +406,8 @@ export function CurateForm({
             disabled={
               isCalculating || !origin.trim() || !destination.trim()
             }
-            className="w-full"
+            className="h-14 w-full rounded-2xl px-5 text-base font-semibold"
+            size="lg"
           >
             {isCalculating ? "산출 중..." : "이동시간 산출 →"}
           </Button>
