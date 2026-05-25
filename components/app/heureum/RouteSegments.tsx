@@ -1,5 +1,6 @@
 // RouteSegments — ODsay 환승 구간 상세 표시.
 // v2 (UI/UX 개선): "수도권" 제거 + 노선 색 칩 + 2행 레이아웃 + cream surface로 paper-in-paper 톤 분리.
+// v3 (2026-05-25): 도보 segment 다시 표시 (gray chip). totalMinutes는 지하철·버스 시간만 합산 — odsay.ts 참조.
 // Anchor §7 V1+ 추가 (Step 0 ODsay 도입 후).
 
 import type { RouteSegment } from "@/lib/fetchers/odsay";
@@ -16,11 +17,8 @@ interface RouteSegmentsProps {
 export function RouteSegments({ segments, totalMinutes }: RouteSegmentsProps) {
   if (!segments || segments.length === 0) return null;
 
-  // v1.12: walk segment는 UI에 표시 X (첫·마지막·환승 도보는 인지 가치 낮음).
-  // totalMinutes·환승 수는 도보 시간 포함된 합산값 그대로.
+  // v3: 도보 segment도 함께 표시. 환승 수는 지하철·버스 개수로만 카운트.
   const transitSegments = segments.filter((s) => s.kind !== "walk");
-  if (transitSegments.length === 0) return null;
-
   const transferCount = Math.max(0, transitSegments.length - 1);
 
   return (
@@ -33,7 +31,7 @@ export function RouteSegments({ segments, totalMinutes }: RouteSegmentsProps) {
           className="text-meta font-semibold text-text-secondary"
           style={{ fontVariantNumeric: "tabular-nums" }}
         >
-          총{" "}
+          지하철{" "}
           <span className="font-bold text-text-primary">{totalMinutes}분</span>
           {transferCount > 0 ? (
             <span className="ml-1.5 text-text-muted">
@@ -44,7 +42,7 @@ export function RouteSegments({ segments, totalMinutes }: RouteSegmentsProps) {
       </div>
 
       <ol className="space-y-1.5">
-        {transitSegments.map((s, i) => (
+        {segments.map((s, i) => (
           <SegmentRow key={i} segment={s} />
         ))}
       </ol>
@@ -56,15 +54,20 @@ function SegmentRow({ segment }: { segment: RouteSegment }) {
   if (segment.kind === "walk") {
     return (
       <li className="flex items-center gap-2 text-meta">
-        <WalkIcon />
+        <WalkChip />
         <span className="min-w-0 flex-1 text-text-muted">
           도보
-          {segment.way ? <span className="ml-1">{segment.way}</span> : null}
+          {segment.startName && segment.endName ? (
+            <span className="ml-1.5">
+              {segment.startName} → {segment.endName}
+            </span>
+          ) : segment.endName ? (
+            <span className="ml-1.5">{segment.endName}까지</span>
+          ) : segment.startName ? (
+            <span className="ml-1.5">{segment.startName}부터</span>
+          ) : null}
         </span>
-        <SegmentTime
-          minutes={segment.sectionTime}
-          subtle
-        />
+        <SegmentTime minutes={segment.sectionTime} subtle />
       </li>
     );
   }
@@ -169,21 +172,18 @@ function BusChip({ label }: { label: string }) {
   );
 }
 
-function WalkIcon() {
+function WalkChip() {
+  // gray chip — 노선 chip(원형, 색)과 동일 그리드. 도보는 노선 아닌 보조 segment.
   return (
     <span
-      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-divider"
-      aria-label="도보"
+      className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-caption font-bold"
+      style={{
+        background: "var(--divider)",
+        color: "var(--text-muted)",
+      }}
+      aria-hidden
     >
-      <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-        <path
-          d="M6 1.5a1 1 0 100 2 1 1 0 000-2zM3 5l2-1 1 2 1.5 0.5M3 8l1.5-2"
-          stroke="var(--text-muted)"
-          strokeWidth="1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      도보
     </span>
   );
 }

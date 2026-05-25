@@ -176,8 +176,17 @@ export async function fetchOdsayRoute(input: {
 
     const segments = path.subPath ? parseSegments(path.subPath) : [];
 
+    // duration_minutes — 지하철·버스 sectionTime만 합산 (도보·환승대기 제외).
+    // 사용자 결정 2026-05-25: "지하철 사용 시간만"이 시간 박스 기준.
+    // segments가 비어있으면 totalTime fallback (안전망).
+    const transitMinutes = segments
+      .filter((s) => s.kind !== "walk")
+      .reduce((sum, s) => sum + s.sectionTime, 0);
+    const durationMinutes =
+      transitMinutes > 0 ? transitMinutes : Math.max(1, Math.round(info.totalTime));
+
     return {
-      duration_minutes: Math.max(1, Math.round(info.totalTime)),
+      duration_minutes: durationMinutes,
       distance_km:
         Math.round(((info.totalDistance ?? 0) / 1000) * 10) / 10,
       station_count: info.totalStationCount ?? 0,

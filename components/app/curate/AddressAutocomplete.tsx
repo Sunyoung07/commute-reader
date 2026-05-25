@@ -107,7 +107,10 @@ export function AddressAutocomplete({
 
   const selectPlace = (place: Place) => {
     justSelectedRef.current = true;
-    onChange(place.address);
+    // input value는 짧은 placeName(예: "고속터미널역 9호선")만 사용.
+    // 합성 address("...(서울 서초구 반포동 19-11)")는 좌표 set 후 카카오 재검색 실패하므로 input에는 넣지 않음.
+    // 좌표는 onSelect로 그대로 set.
+    onChange(place.placeName ?? place.address);
     onSelect(place);
     setOpen(false);
     setResults([]);

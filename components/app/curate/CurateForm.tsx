@@ -182,10 +182,17 @@ export function CurateForm({
     }
     startCalc(async () => {
       try {
+        // 좌표 둘 다 있으면 좌표 우선 — effect 1과 동일 패턴, 카카오 재검색 skip.
+        // 한쪽이라도 좌표 없으면 string으로 (kakao searchAddress fallback).
+        // input value는 자동완성 시 짧은 placeName으로 set돼 있어 카카오가 찾을 수 있음.
+        const body =
+          originCoord && destCoord
+            ? { originCoord, destCoord }
+            : { origin: o, destination: d };
         const res = await fetch("/api/routes/duration", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ origin: o, destination: d }),
+          body: JSON.stringify(body),
         });
         const json = await res.json();
         if (!res.ok) {
@@ -344,11 +351,12 @@ export function CurateForm({
                 setRouteSource(null);
               }}
               onSelect={(place) => {
-                setOrigin(place.address);
+                // input value는 AddressAutocomplete의 selectPlace가 onChange로 짧은 placeName을 이미 set함.
+                // 여기서는 coord만 set. coord.address도 짧은 이름으로 — 좌표 확정 UI(역 이름 dot)에서 사용.
                 setOriginCoord({
                   lat: place.lat,
                   lng: place.lng,
-                  address: place.address,
+                  address: place.placeName ?? place.address,
                 });
               }}
               placeholder="역 이름 — 예: 강남역, 신촌"
@@ -373,11 +381,10 @@ export function CurateForm({
                 setRouteSource(null);
               }}
               onSelect={(place) => {
-                setDestination(place.address);
                 setDestCoord({
                   lat: place.lat,
                   lng: place.lng,
-                  address: place.address,
+                  address: place.placeName ?? place.address,
                 });
               }}
               placeholder="역 이름 — 예: 강남역, 잠실"
