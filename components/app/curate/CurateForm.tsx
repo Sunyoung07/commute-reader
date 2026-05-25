@@ -92,8 +92,9 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            origin: originCoord.address,
-            destination: destCoord.address,
+            // 좌표 직접 — 자동완성으로 이미 받았으니 카카오 재검색 skip
+            originCoord,
+            destCoord,
           }),
         });
         if (cancelled) return;

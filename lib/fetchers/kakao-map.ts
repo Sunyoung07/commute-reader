@@ -187,6 +187,17 @@ export async function searchPlaces(
 }
 
 /**
+ * 좌표 2개 → 시간 산출 (좌표 변환 skip).
+ * 자동완성으로 이미 좌표 받은 경우 사용.
+ */
+export async function getRouteFromCoords(
+  origin: Coordinates,
+  destination: Coordinates
+): Promise<RouteResult> {
+  return computeRoute(origin, destination);
+}
+
+/**
  * 출발지·도착지 주소 → 좌표 변환 + 시간 산출.
  * ODsay 우선 (환승 포함 정확한 대중교통 시간) → 실패 시 Haversine fallback (직선 + 25km/h 추정).
  */
@@ -198,8 +209,15 @@ export async function getRouteDuration(
     searchAddress(originQuery),
     searchAddress(destinationQuery),
   ]);
+  return computeRoute(origin, destination);
+}
 
-  // 1) ODsay 우선 — 환승 포함 정확한 대중교통 시간
+async function computeRoute(
+  origin: Coordinates,
+  destination: Coordinates
+): Promise<RouteResult> {
+
+  // computeRoute 내부 — 1) ODsay 우선 → 2) Haversine fallback
   try {
     const odsay = await fetchOdsayRoute({ origin, destination });
     return {
