@@ -2,151 +2,315 @@
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <title>Commute Reader Keep</title>
+    <title>흐름 · Keep</title>
     <style>
+      /* ─────────────────────────────────────────────
+         Heureum tokens — 본 서비스 globals.css 미러.
+         popup은 Tailwind 못 쓰니까 vanilla로 옮긴다.
+         ───────────────────────────────────────────── */
       :root {
         color-scheme: light dark;
+
+        --cream: #f5f1e6;
+        --paper: #fbf8ef;
+        --ink: #1a1816;
+        --ink2: #3d3833;
+        --line: #e5ddc9;
+        --muted: #efece2;
+        --muted-fg: #8c857b;
+        --tang: #ff5a1f;
+        --tang-soft: #ffe7dc;
+        --moss: #1f4a3a;
+        --moss-soft: #d8e3da;
+        --destructive-soft: #fde2e2;
+        --destructive-fg: #b91c1c;
+
+        --radius-md: 0.7rem;
+        --radius-lg: 0.875rem;
+        --radius-xl: 1.225rem;
+
+        --shadow-soft: 0 2px 6px rgba(26, 24, 22, 0.06);
+        --shadow-strong: 0 8px 24px rgba(26, 24, 22, 0.14);
+
         font-family:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
-          "Pretendard", sans-serif;
+          -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+          "Pretendard Variable", "Pretendard", "Segoe UI", "Noto Sans KR",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        font-feature-settings: "ss03", "cv11";
       }
-      body {
-        margin: 0;
-        padding: 16px;
-        width: 300px;
-        font-size: 13px;
-        background: #ffffff;
-        color: #18181b;
-      }
+
       @media (prefers-color-scheme: dark) {
-        body {
-          background: #18181b;
-          color: #fafafa;
+        :root {
+          --cream: #15130f;
+          --paper: #1f1b14;
+          --ink: #f5f1e6;
+          --ink2: #d7cfbf;
+          --line: #33301c;
+          --muted: #1f1b14;
+          --muted-fg: #857c6e;
+          --tang-soft: #3a1f12;
+          --moss-soft: #1a2a22;
+          --destructive-soft: #3b1818;
+          --destructive-fg: #fca5a5;
         }
       }
-      h1 {
-        margin: 0 0 4px;
+
+      body {
+        margin: 0;
+        padding: 18px 16px 16px;
+        width: 304px;
+        background: var(--cream);
+        color: var(--ink);
         font-size: 13px;
-        font-weight: 600;
-        color: #71717a;
+        letter-spacing: -0.1px;
+      }
+
+      /* ─── 헤더 ─────────────────────────────────── */
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.9px;
+        text-transform: uppercase;
+        color: var(--muted-fg);
+        margin-bottom: 10px;
+      }
+      .brand-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--tang);
+      }
+
+      /* ─── 카드: 현재 탭 정보 ──────────────────── */
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        padding: 12px 13px;
+        box-shadow: var(--shadow-soft);
+        margin-bottom: 12px;
+      }
+      .card-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .favicon {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--cream);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        margin-top: 1px;
+      }
+      .favicon img {
+        width: 16px;
+        height: 16px;
+        display: block;
+      }
+      .favicon.fallback {
+        background: var(--tang);
+        border-color: transparent;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .card-body {
+        min-width: 0;
+        flex: 1;
       }
       .title {
         font-size: 14px;
-        font-weight: 600;
-        margin-bottom: 4px;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.35;
+        letter-spacing: -0.25px;
         overflow: hidden;
         text-overflow: ellipsis;
-        white-space: nowrap;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        margin-bottom: 4px;
+        word-break: break-all;
       }
       .url {
         font-size: 11px;
-        color: #71717a;
-        margin-bottom: 14px;
+        color: var(--muted-fg);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+
+      /* ─── 버튼 ─────────────────────────────────── */
       button {
         width: 100%;
-        padding: 9px 12px;
+        padding: 11px 12px;
         border: 0;
-        border-radius: 6px;
+        border-radius: var(--radius-md);
         font-family: inherit;
         font-size: 13px;
-        font-weight: 500;
+        font-weight: 600;
+        letter-spacing: -0.1px;
         cursor: pointer;
-        transition: background 0.15s;
+        transition:
+          background 150ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 80ms ease-out,
+          box-shadow 150ms ease-out;
       }
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
       .primary {
-        background: #18181b;
-        color: #fafafa;
+        background: var(--ink);
+        color: var(--paper);
+        box-shadow: var(--shadow-soft);
       }
       .primary:hover:not(:disabled) {
-        background: #27272a;
+        background: #2a2622;
+        box-shadow: var(--shadow-strong);
       }
       .primary:disabled {
-        opacity: 0.5;
+        opacity: 0.45;
         cursor: not-allowed;
       }
       @media (prefers-color-scheme: dark) {
         .primary {
-          background: #fafafa;
-          color: #18181b;
+          background: var(--paper);
+          color: var(--ink);
         }
         .primary:hover:not(:disabled) {
-          background: #e4e4e7;
+          background: #e8e3d4;
         }
       }
+
       .secondary {
         background: transparent;
-        color: #71717a;
-        border: 1px solid #e4e4e7;
+        color: var(--ink2);
+        border: 1px solid var(--line);
         margin-top: 8px;
       }
       .secondary:hover:not(:disabled) {
-        background: #fafafa;
+        background: var(--muted);
+        color: var(--ink);
       }
-      @media (prefers-color-scheme: dark) {
-        .secondary {
-          border-color: #3f3f46;
-        }
-        .secondary:hover:not(:disabled) {
-          background: #27272a;
-        }
-      }
+
+      /* ─── 메시지 ──────────────────────────────── */
       .message {
         margin-top: 12px;
-        padding: 8px 10px;
-        border-radius: 6px;
+        padding: 9px 11px;
+        border-radius: var(--radius-md);
         font-size: 12px;
-        line-height: 1.4;
+        line-height: 1.5;
+        letter-spacing: -0.1px;
+        border: 1px solid transparent;
       }
       .message.success {
-        background: #ecfdf5;
-        color: #047857;
-      }
-      .message.error {
-        background: #fef2f2;
-        color: #b91c1c;
-      }
-      .message.info {
-        background: #eff6ff;
-        color: #1d4ed8;
+        background: var(--moss-soft);
+        color: var(--moss);
+        border-color: rgba(31, 74, 58, 0.15);
       }
       .message.warn {
-        background: #fffbeb;
-        color: #b45309;
+        background: var(--tang-soft);
+        color: #a8431b;
+        border-color: rgba(255, 90, 31, 0.18);
+      }
+      .message.info {
+        background: var(--muted);
+        color: var(--ink2);
+        border-color: var(--line);
+      }
+      .message.error {
+        background: var(--destructive-soft);
+        color: var(--destructive-fg);
+        border-color: rgba(220, 38, 38, 0.18);
       }
       @media (prefers-color-scheme: dark) {
         .message.success {
-          background: #064e3b;
-          color: #6ee7b7;
-        }
-        .message.error {
-          background: #7f1d1d;
-          color: #fca5a5;
-        }
-        .message.info {
-          background: #1e3a8a;
-          color: #93c5fd;
+          color: #aecdb9;
         }
         .message.warn {
-          background: #78350f;
-          color: #fcd34d;
+          color: #ffbfa3;
         }
       }
+
+      /* spinner — 추가 중 상태에 미세하게 */
+      .spinner {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border: 1.5px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 999px;
+        animation: spin 0.7s linear infinite;
+        margin-right: 6px;
+        vertical-align: -1px;
+        opacity: 0.8;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
       .hidden {
         display: none;
+      }
+
+      /* skeleton — 첫 0.1초 로딩 흔들림 방지 */
+      .skeleton {
+        background: linear-gradient(
+          90deg,
+          var(--muted) 0%,
+          var(--line) 50%,
+          var(--muted) 100%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.2s linear infinite;
+        border-radius: 6px;
+        color: transparent;
+      }
+      @keyframes shimmer {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
       }
     </style>
   </head>
   <body>
-    <h1>commute reader</h1>
-    <div class="title" id="title">로딩...</div>
-    <div class="url" id="url"></div>
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>흐름 · Keep</span>
+    </div>
+
+    <div class="card">
+      <div class="card-row">
+        <span class="favicon" id="favicon" aria-hidden="true">
+          <img id="favicon-img" alt="" />
+        </span>
+        <div class="card-body">
+          <div class="title skeleton" id="title">로딩 중</div>
+          <div class="url" id="url"></div>
+        </div>
+      </div>
+    </div>
+
     <button class="primary" id="save">Keep에 추가</button>
     <button class="secondary" id="open-web">웹 앱 열기</button>
     <div id="message" class="message hidden"></div>
+
     <script src="popup.js"></script>
   </body>
 </html>

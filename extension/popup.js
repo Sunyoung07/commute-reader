@@ -9,12 +9,15 @@ const urlEl = document.getElementById("url");
 const saveBtn = document.getElementById("save");
 const openWebBtn = document.getElementById("open-web");
 const messageEl = document.getElementById("message");
+const faviconEl = document.getElementById("favicon");
+const faviconImgEl = document.getElementById("favicon-img");
 
 let currentUrl = "";
 
 function showMessage(text, type) {
   messageEl.className = "message " + type;
   messageEl.textContent = text;
+  messageEl.classList.remove("hidden");
 }
 
 function isInvalidUrl(url) {
@@ -23,26 +26,60 @@ function isInvalidUrl(url) {
   return /^(chrome|chrome-extension|about|file|edge|opera):/.test(url);
 }
 
+function getHostname(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+// Google s2 favicon — 서비스 SourceDot과 동일 패턴
+function setFavicon(url) {
+  try {
+    const hostname = new URL(url).hostname;
+    const src = `https://www.google.com/s2/favicons?domain=${hostname}&sz=64`;
+    faviconImgEl.src = src;
+    faviconImgEl.onerror = () => {
+      // 실패 시 tang fallback — 호스트명 첫 글자
+      faviconImgEl.remove();
+      faviconEl.classList.add("fallback");
+      faviconEl.textContent = hostname.charAt(0).toUpperCase();
+    };
+  } catch {
+    faviconImgEl.remove();
+    faviconEl.classList.add("fallback");
+    faviconEl.textContent = "·";
+  }
+}
+
 async function loadCurrentTab() {
   const [tab] = await chrome.tabs.query({
     active: true,
     currentWindow: true,
   });
   currentUrl = tab?.url || "";
+  titleEl.classList.remove("skeleton");
   titleEl.textContent = tab?.title || "(제목 없음)";
-  urlEl.textContent = currentUrl;
+  urlEl.textContent = currentUrl ? getHostname(currentUrl) : "";
+
   if (isInvalidUrl(currentUrl)) {
     saveBtn.disabled = true;
+    faviconEl.classList.add("fallback");
+    faviconImgEl.remove();
+    faviconEl.textContent = "·";
     showMessage("이 페이지는 키핑할 수 없어요 (브라우저 내부 페이지).", "warn");
+    return;
   }
+
+  setFavicon(currentUrl);
 }
 
 async function handleSave() {
   if (isInvalidUrl(currentUrl)) return;
 
   saveBtn.disabled = true;
-  saveBtn.textContent = "추가 중...";
-  showMessage("", "info");
+  saveBtn.innerHTML = '<span class="spinner"></span>추가 중...';
   messageEl.classList.add("hidden");
 
   try {

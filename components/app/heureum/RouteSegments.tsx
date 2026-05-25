@@ -18,7 +18,9 @@ export function RouteSegments({ segments, totalMinutes }: RouteSegmentsProps) {
   if (!segments || segments.length === 0) return null;
 
   // v3: 도보 segment도 함께 표시. 환승 수는 지하철·버스 개수로만 카운트.
-  const transitSegments = segments.filter((s) => s.kind !== "walk");
+  // v4: 양 끝 walk(좌표→플랫폼 진입·플랫폼→좌표)는 노이즈라 제거. 중간 환승 walk만 유지.
+  const displaySegments = trimEdgeWalks(segments);
+  const transitSegments = displaySegments.filter((s) => s.kind !== "walk");
   const transferCount = Math.max(0, transitSegments.length - 1);
 
   return (
@@ -42,12 +44,21 @@ export function RouteSegments({ segments, totalMinutes }: RouteSegmentsProps) {
       </div>
 
       <ol className="space-y-1.5">
-        {segments.map((s, i) => (
+        {displaySegments.map((s, i) => (
           <SegmentRow key={i} segment={s} />
         ))}
       </ol>
     </div>
   );
+}
+
+// 양 끝 walk segment 제거. 중간 환승 walk는 유지 (의미 있음).
+function trimEdgeWalks(segments: RouteSegment[]): RouteSegment[] {
+  let start = 0;
+  let end = segments.length;
+  if (segments[start]?.kind === "walk") start++;
+  if (end > start && segments[end - 1]?.kind === "walk") end--;
+  return segments.slice(start, end);
 }
 
 function SegmentRow({ segment }: { segment: RouteSegment }) {
