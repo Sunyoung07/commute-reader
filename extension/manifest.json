@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Commute Reader Keep",
   "version": "0.1.0",
-  "description": "현재 탭 URL을 commute reader 큐에 한 번에 추가합니다.",
+  "description": "현재 탭 URL을 흐름 큐에 한 번에 추가해요.",
   "permissions": ["activeTab", "storage"],
   "host_permissions": [
     "https://commute-reader.vercel.app/*"

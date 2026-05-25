@@ -67,12 +67,14 @@ export default async function KeepPage() {
 
       <KeepInput limitReached={limitReached} />
 
-      {keeps.length > 0 && (
-        <p className="-mb-3 mt-1 text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
-          전체 큐 · 가장 오래된 것부터
-        </p>
-      )}
-      <KeepList keeps={keeps} />
+      <section className="space-y-2">
+        {keeps.length > 0 && (
+          <h2 className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
+            전체 큐 · 가장 오래된 것부터
+          </h2>
+        )}
+        <KeepList keeps={keeps} />
+      </section>
     </main>
   );
 }

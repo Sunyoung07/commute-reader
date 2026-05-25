@@ -320,7 +320,7 @@ export function CurateForm({
   };
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-4 pb-28">
       {/* 0) 자주 가는 역 chip (v1.12 — saved_stations 있을 때만) */}
       {savedStations.length > 0 && (
         <StationChips stations={savedStations} onPick={handlePickStation} />
@@ -756,7 +756,7 @@ export function CurateForm({
             type="button"
             onClick={startCuration}
             disabled={isCurating || queueCount === 0}
-            className="w-full"
+            className="h-14 w-full rounded-2xl px-5 text-base font-semibold"
             size="lg"
             style={{ boxShadow: "var(--shadow-strong)" }}
           >
@@ -765,7 +765,7 @@ export function CurateForm({
             </span>
             {!isCurating && (
               <span
-                className="text-meta opacity-70"
+                className="text-meta font-medium opacity-75"
                 style={{ fontVariantNumeric: "tabular-nums" }}
               >
                 약 {minutes}분 · {count}개
