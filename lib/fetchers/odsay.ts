@@ -8,6 +8,24 @@ import { FETCHER_TIMEOUT_MS } from "@/lib/constants";
 
 const ODSAY_ENDPOINT = "https://api.odsay.com/v1/api/searchPubTransPathT";
 
+export type SegmentKind = "subway" | "bus" | "walk";
+
+export interface RouteSegment {
+  kind: SegmentKind;
+  /** 분 */
+  sectionTime: number;
+  /** 노선 이름 ("3호선", "142", "도보") */
+  laneName: string | null;
+  /** 지하철 방향 "성수방향" 등 (지하철만) */
+  way: string | null;
+  /** 출발 역·정류장 이름 (도보는 X) */
+  startName: string | null;
+  /** 도착 역·정류장 이름 (도보는 X) */
+  endName: string | null;
+  /** 정거장 수 (지하철·버스만) */
+  stationCount: number | null;
+}
+
 export interface OdsayRouteResult {
   /** 분 단위 (totalTime은 ODsay에서 이미 분) */
   duration_minutes: number;
@@ -15,6 +33,30 @@ export interface OdsayRouteResult {
   distance_km: number;
   /** 환승 포함 정거장 수 */
   station_count: number;
+  /** 첫 출발 정거장 (도보 제외) */
+  first_station: string | null;
+  /** 마지막 도착 정거장 */
+  last_station: string | null;
+  /** 구간별 segments (지하철/버스/도보 순서대로) */
+  segments: RouteSegment[];
+}
+
+interface OdsayLane {
+  name?: string;
+  busNo?: string;
+  subwayCode?: number;
+  subwayCityCode?: number;
+}
+
+interface OdsaySubPath {
+  trafficType?: number; // 1=지하철, 2=버스, 3=도보
+  sectionTime?: number;
+  distance?: number;
+  stationCount?: number;
+  startName?: string;
+  endName?: string;
+  way?: string;
+  lane?: OdsayLane[];
 }
 
 interface OdsayApiResponse {
@@ -24,11 +66,46 @@ interface OdsayApiResponse {
         totalTime?: number;
         totalDistance?: number;
         totalStationCount?: number;
+        firstStartStation?: string;
+        lastEndStation?: string;
       };
+      subPath?: OdsaySubPath[];
     }>;
   };
   // -98 (700m 이내), -99 (검색결과 없음) 등은 error 필드 또는 result 없음
   error?: { code?: string | number; msg?: string };
+}
+
+function parseSegments(subPath: OdsaySubPath[]): RouteSegment[] {
+  return subPath.map((sp): RouteSegment => {
+    const kind: SegmentKind =
+      sp.trafficType === 1
+        ? "subway"
+        : sp.trafficType === 2
+          ? "bus"
+          : "walk";
+    const lane = sp.lane?.[0];
+    const laneName =
+      kind === "subway"
+        ? (lane?.name ?? null)
+        : kind === "bus"
+          ? (lane?.busNo ?? lane?.name ?? null)
+          : null;
+    return {
+      kind,
+      sectionTime: Math.max(1, Math.round(sp.sectionTime ?? 0)),
+      laneName,
+      way: kind === "subway" ? (sp.way ?? null) : null,
+      startName: sp.startName ?? null,
+      endName: sp.endName ?? null,
+      stationCount:
+        kind === "walk"
+          ? null
+          : typeof sp.stationCount === "number"
+            ? sp.stationCount
+            : null,
+    };
+  });
 }
 
 /**
@@ -60,8 +137,19 @@ export async function fetchOdsayRoute(input: {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCHER_TIMEOUT_MS.odsay);
 
+  // ODsay는 등록된 URI(Referer)에서만 호출 허용. server-side fetch는 default
+  // Referer를 안 보내므로 명시. NODE_ENV 분기 — dev=localhost, prod=vercel URL.
+  // ODsay 마이페이지 등록 URI와 정확히 일치해야 함 (포트 포함/제외 구분 주의).
+  const referer =
+    process.env.NODE_ENV === "production"
+      ? "https://commute-reader.vercel.app/"
+      : "http://localhost/";
+
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { Referer: referer },
+    });
     if (!res.ok) {
       throw new AppError(
         "EXTERNAL_API_ERROR",
@@ -86,11 +174,16 @@ export async function fetchOdsayRoute(input: {
       );
     }
 
+    const segments = path.subPath ? parseSegments(path.subPath) : [];
+
     return {
       duration_minutes: Math.max(1, Math.round(info.totalTime)),
       distance_km:
         Math.round(((info.totalDistance ?? 0) / 1000) * 10) / 10,
       station_count: info.totalStationCount ?? 0,
+      first_station: info.firstStartStation ?? null,
+      last_station: info.lastEndStation ?? null,
+      segments,
     };
   } catch (err) {
     const isAbort = err instanceof DOMException && err.name === "AbortError";

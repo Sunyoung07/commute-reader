@@ -24,7 +24,9 @@ import { getHostname } from "@/lib/utils/url";
 import { AddressAutocomplete } from "@/components/app/curate/AddressAutocomplete";
 import { AutoTimePill } from "@/components/app/heureum/AutoTimePill";
 import { CarriageRow } from "@/components/app/heureum/CarriageRow";
+import { RouteSegments } from "@/components/app/heureum/RouteSegments";
 import { Track } from "@/components/app/heureum/Track";
+import type { RouteSegment } from "@/lib/fetchers/odsay";
 
 interface CurateFormProps {
   queueKeeps: KeepRow[];
@@ -51,6 +53,12 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
   );
   const [showTimeEdit, setShowTimeEdit] = useState(false);
   const [pulse, setPulse] = useState(0);
+  const [routeSegments, setRouteSegments] = useState<RouteSegment[] | null>(
+    null,
+  );
+  const [routeSource, setRouteSource] = useState<"odsay" | "haversine" | null>(
+    null,
+  );
   const [isCalculating, startCalc] = useTransition();
   const [isCurating, startCurate] = useTransition();
 
@@ -129,11 +137,21 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
           toast.error(json?.error?.message ?? "시간 산출 실패");
           return;
         }
-        const { duration_minutes, origin: oc, destination: dc } = json.data;
+        const {
+          duration_minutes,
+          origin: oc,
+          destination: dc,
+          source,
+          segments,
+        } = json.data;
         setOriginCoord(oc);
         setDestCoord(dc);
         setPresetMinutes(duration_minutes);
         setMinutes(duration_minutes);
+        setRouteSource(source ?? null);
+        setRouteSegments(
+          Array.isArray(segments) && segments.length > 0 ? segments : null,
+        );
       } catch (err) {
         console.error(err);
         toast.error("네트워크 오류");
@@ -236,6 +254,8 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
                 setOrigin(val);
                 setOriginCoord(null);
                 setPresetMinutes(null);
+                setRouteSegments(null);
+                setRouteSource(null);
               }}
               onSelect={(place) => {
                 setOrigin(place.address);
@@ -262,6 +282,8 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
                 setDestination(val);
                 setDestCoord(null);
                 setPresetMinutes(null);
+                setRouteSegments(null);
+                setRouteSource(null);
               }}
               onSelect={(place) => {
                 setDestination(place.address);
@@ -363,6 +385,14 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
                 {showTimeEdit ? "닫기" : "수정 →"}
               </button>
             </div>
+
+            {/* 환승 구간 상세 (ODsay 시만) */}
+            {routeSource === "odsay" && routeSegments && (
+              <RouteSegments
+                segments={routeSegments}
+                totalMinutes={minutes}
+              />
+            )}
 
             {showTimeEdit && (
               <div className="flex items-center justify-between gap-2 rounded-xl border border-divider bg-surface-base px-3 py-2">

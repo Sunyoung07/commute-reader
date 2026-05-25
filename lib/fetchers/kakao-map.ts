@@ -8,7 +8,10 @@
 import { AppError } from "@/lib/errors";
 import { FETCHER_TIMEOUT_MS } from "@/lib/constants";
 import { estimateTransitMinutes, haversineKm } from "@/lib/utils/distance";
-import { fetchOdsayRoute } from "@/lib/fetchers/odsay";
+import {
+  fetchOdsayRoute,
+  type RouteSegment,
+} from "@/lib/fetchers/odsay";
 
 const KAKAO_ADDRESS_URL =
   "https://dapi.kakao.com/v2/local/search/address.json";
@@ -25,6 +28,13 @@ export type RouteResult = {
   destination: Coordinates;
   duration_minutes: number;
   distance_km: number;
+  /** 시간 산출 알고리즘. UI에서 신뢰도 framing 가능 */
+  source: "odsay" | "haversine";
+  /** ODsay 시만 — 환승 구간 상세 */
+  segments?: RouteSegment[];
+  /** ODsay 시만 — 첫 정거장·마지막 정거장 (도보 제외) */
+  first_station?: string | null;
+  last_station?: string | null;
 };
 
 function requireKakaoKey(): string {
@@ -197,6 +207,10 @@ export async function getRouteDuration(
       destination,
       duration_minutes: odsay.duration_minutes,
       distance_km: odsay.distance_km,
+      source: "odsay",
+      segments: odsay.segments,
+      first_station: odsay.first_station,
+      last_station: odsay.last_station,
     };
   } catch (err) {
     // 2) ODsay 실패 → Haversine fallback (안전망)
@@ -211,6 +225,7 @@ export async function getRouteDuration(
       destination,
       duration_minutes: estimateTransitMinutes(km),
       distance_km: Math.round(km * 10) / 10,
+      source: "haversine",
     };
   }
 }
