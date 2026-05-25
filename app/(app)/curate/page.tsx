@@ -22,10 +22,17 @@ export default async function CuratePage() {
 
   // 즐겨찾기 경로는 V1 UI 배제 (Anchor §10.1). saved_routes 백엔드는 보존.
   // v1.12: saved_stations chip 노출 (최근 5개, 큐레이션 실행 시 자동 누적).
+  // migration 0003 미적용 시(테이블 없음) graceful degradation — 빈 배열로 fallback.
   const [queueCount, queueKeeps, savedStations] = await Promise.all([
     countQueued(user.id),
     listQueuedKeeps(user.id),
-    listSavedStations(user.id, 5),
+    listSavedStations(user.id, 5).catch((err) => {
+      console.warn(
+        "[/curate] listSavedStations 실패 (migration 0003 미적용일 수 있음):",
+        err instanceof Error ? err.message : err,
+      );
+      return [];
+    }),
   ]);
 
   return (

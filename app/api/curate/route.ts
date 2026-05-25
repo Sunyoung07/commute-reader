@@ -176,8 +176,7 @@ export async function POST(request: Request) {
     }
 
     // saved_stations 자동 upsert (v1.12) — chip UI 백엔드.
-    // 큐레이션 요청 body에 originCoord/destCoord 있으면 (있어야 정상 flow) 각각 누적.
-    // 실패해도 큐레이션 결과엔 영향 X (background, catch swallow).
+    // migration 0003 미적용 시(테이블 없음) console.warn만 — 큐레이션 결과엔 영향 X.
     const originCoord = (body as { originCoord?: { lat: number; lng: number; address: string } })?.originCoord;
     const destCoord = (body as { destCoord?: { lat: number; lng: number; address: string } })?.destCoord;
     if (originCoord?.address) {
@@ -186,7 +185,12 @@ export async function POST(request: Request) {
         station_name: originCoord.address,
         lat: originCoord.lat,
         lng: originCoord.lng,
-      }).catch((err) => console.warn("[curate] saved_stations upsert origin 실패:", err));
+      }).catch((err) =>
+        console.warn(
+          "[curate] saved_stations upsert origin 실패 (migration 0003 미적용일 수 있음):",
+          err instanceof Error ? err.message : err,
+        ),
+      );
     }
     if (destCoord?.address) {
       upsertSavedStation({
@@ -194,7 +198,12 @@ export async function POST(request: Request) {
         station_name: destCoord.address,
         lat: destCoord.lat,
         lng: destCoord.lng,
-      }).catch((err) => console.warn("[curate] saved_stations upsert destination 실패:", err));
+      }).catch((err) =>
+        console.warn(
+          "[curate] saved_stations upsert destination 실패 (migration 0003 미적용일 수 있음):",
+          err instanceof Error ? err.message : err,
+        ),
+      );
     }
 
     return NextResponse.json(
