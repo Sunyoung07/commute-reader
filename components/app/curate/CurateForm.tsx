@@ -461,64 +461,67 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
         </p>
       </section>
 
-      {/* 3) RESULT INDICATOR */}
-      <div
-        key={`result-${pulse}`}
-        className="flex items-center gap-3 rounded-2xl px-4 py-3"
-        style={{
-          background: "var(--ink)",
-          color: "var(--paper)",
-          boxShadow: "var(--shadow-strong)",
-          animation: "heureumResultPulse 0.35s ease-out",
-        }}
-      >
-        <span
-          className="shrink-0 rounded-full px-2.5 py-1 text-caption font-bold"
+      {/* 3) RESULT INDICATOR — 좌표 확정 후에만 표시 (Option α) */}
+      {hasRoute && (
+        <div
+          key={`result-${pulse}`}
+          className="flex items-center gap-3 rounded-2xl px-4 py-3"
           style={{
-            background: "var(--tang)",
+            background: "var(--ink)",
             color: "var(--paper)",
-            letterSpacing: "0.2px",
+            boxShadow: "var(--shadow-strong)",
+            animation: "heureumResultPulse 0.35s ease-out",
           }}
         >
-          {tier.label}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div
-            className="text-meta"
-            style={{ opacity: 0.65, fontWeight: 500 }}
-          >
-            개당 {(Math.round(perCardMin * 10) / 10).toFixed(1)}분 · {tier.blurb}
-          </div>
-          <div
-            className="text-meta font-semibold"
-            style={{
-              fontVariantNumeric: "tabular-nums",
-              marginTop: 1,
-            }}
-          >
-            압축률 {Math.round(compression * 100)}%
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
           <span
-            className="h-1.5 w-1.5 rounded-full"
+            className="shrink-0 rounded-full px-2.5 py-1 text-caption font-bold"
             style={{
               background: "var(--tang)",
-              animation: "heureumPulse 1.4s infinite",
+              color: "var(--paper)",
+              letterSpacing: "0.2px",
             }}
-            aria-hidden
-          />
-          <span
-            className="text-caption font-bold uppercase tracking-[0.9px]"
-            style={{ color: "var(--tang)" }}
           >
-            실시간
+            {tier.label}
           </span>
+          <div className="min-w-0 flex-1">
+            <div
+              className="text-meta"
+              style={{ opacity: 0.65, fontWeight: 500 }}
+            >
+              개당 {(Math.round(perCardMin * 10) / 10).toFixed(1)}분 ·{" "}
+              {tier.blurb}
+            </div>
+            <div
+              className="text-meta font-semibold"
+              style={{
+                fontVariantNumeric: "tabular-nums",
+                marginTop: 1,
+              }}
+            >
+              압축률 {Math.round(compression * 100)}%
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{
+                background: "var(--tang)",
+                animation: "heureumPulse 1.4s infinite",
+              }}
+              aria-hidden
+            />
+            <span
+              className="text-caption font-bold uppercase tracking-[0.9px]"
+              style={{ color: "var(--tang)" }}
+            >
+              실시간
+            </span>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* 4) BOX 활용도 경고 (기존 로직 보존) */}
-      {(() => {
+      {/* 4) BOX 활용도 경고 — 좌표 확정 후 + 조건 만족 시만 (Option α) */}
+      {hasRoute && (() => {
         const perCardMinVal = minutes / Math.max(1, count);
         if (perCardMinVal <= MAX_MIN_PER_CARD) return null;
         const recommendedC = Math.min(
@@ -558,8 +561,8 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
         );
       })()}
 
-      {/* 5) CarriageRow 큐 미리보기 */}
-      {queuePreview.length > 0 && (
+      {/* 5) CarriageRow 큐 미리보기 — 좌표 확정 후에만 (Option α) */}
+      {hasRoute && queuePreview.length > 0 && (
         <section className="space-y-2">
           <h2 className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
             오늘의 큐 · 가장 오래된 순
