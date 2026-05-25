@@ -62,9 +62,10 @@
 - **UI**: shadcn/ui (Radix + Tailwind 기반, CLI로 컴포넌트 소스를 프로젝트로 복사)
 - **Backend**: Next.js API routes + Server Actions
 - **DB & Auth**: Supabase (Postgres + Auth + RLS)
-- **LLM**: Anthropic Claude API
-  - 모델: `claude-sonnet-4-6` 기본, 무거운 task는 `claude-opus-4-7`
-  - SDK: `@anthropic-ai/sdk`, prompt caching 적극 활용
+- **LLM**: OpenAI API (2026-05-25 Anthropic Claude에서 전환)
+  - 모델: `gpt-4o` 기본 (JSON·markdown 구조 안정성 기준)
+  - SDK: `openai` (v6+), prompt caching 자동 적용 (1024 tokens 이상 자동, 별도 설정 X)
+  - JSON 응답 강제: `response_format: { type: "json_object" }` — system+user prompt에 "JSON" 단어 포함 필수 (이미 충족)
 - **본문 추출**: Jina AI Reader (`https://r.jina.ai/{URL}`)
 - **YouTube transcript**: `youtube-transcript` 또는 동등 라이브러리 (V1 포함)
 - **지도**: 카카오맵 길찾기 API (V1 포함)
@@ -235,15 +236,15 @@ docs/
 | 단계 | API 호출? | 방식 |
 |---|:-:|---|
 | module-1~3·5~7 (UI·DB·라우팅) | ❌ | `MOCK_LLM=true` 환경변수 → mock 응답 |
-| module-4 prompt iteration | ❌ | Claude Code(이 대화) 안에서 prompt 흉내내고 검증. 동일 sonnet-4-6 모델이라 production과 결과 거의 동일. API 크레딧 0. |
-| 배포 직전 smoke test | ✅ (1~2회) | `scripts/test-prompt.ts`로 실제 API fixture 1~2개 |
-| 배포 후 (prod) | ✅ | system prompt **prompt caching** 활성화 (Anthropic SDK), 비용 50%+ 절감 |
+| module-4 prompt iteration | ❌ | Claude Code(이 대화) 안에서 prompt 흉내내고 검증. 모델은 다르지만 한국어 markdown 구조·압축률 anchor 동작은 동일하게 추론 가능. API 크레딧 0. |
+| 배포 직전 smoke test | ✅ (1~2회) | `scripts/test-prompt.ts`로 실제 OpenAI API fixture 1~2개 |
+| 배포 후 (prod) | ✅ | OpenAI **자동 prompt caching** (system prompt 1024 tokens 이상이면 자동 적용, 별도 코드 X) |
 
-**`lib/llm/claude.ts` 구현 요구**:
+**`lib/llm/llm.ts` 구현 요구**:
 - 첫 라인에 `if (process.env.MOCK_LLM === 'true') return mockResponse(input);`
 - mock 응답은 production과 동일 JSON shape (estimatedReadMinutes 포함)
 
-**`ANTHROPIC_API_KEY`**: module-4까지 빈 채로 OK. 배포(module-6) 직전 사용자가 채움 + Anthropic Console에서 크레딧 충전.
+**`OPENAI_API_KEY`**: module-4까지 빈 채로 OK. 배포(module-6) 직전 사용자가 채움 + OpenAI Platform에서 크레딧 충전.
 
 **Prompt iteration 실제 흐름 (module-4)**:
 1. `lib/prompts/dynamic-compression.ts`에 system + user prompt template 작성
@@ -281,7 +282,7 @@ docs/
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=       # server only
-ANTHROPIC_API_KEY=
+OPENAI_API_KEY=
 KAKAO_REST_API_KEY=
 ```
 
@@ -338,7 +339,7 @@ KAKAO_REST_API_KEY=
 
 ## 17. 작업 워크플로 (단계별 차등)
 
-- **새 capability 진입 시점** (인증·카카오맵·Claude prompt·크롬 확장 등 시작 시):
+- **새 capability 진입 시점** (인증·카카오맵·LLM prompt·크롬 확장 등 시작 시):
   - `docs/build-log.md`에 의도·접근·리스크 1~2문단 사전 정리
   - 새 의존성·API 키 발급 필요 항목 명시
 - **단일 capability 내부 코드 수정·디버깅 중**:
@@ -424,6 +425,7 @@ tsx scripts/test-prompt.ts             # prompt iteration 검증
 - **2026-05-21**: 작업 패턴 = 새 capability 진입 시 build-log 정리, 내부 작업은 흐름 유지.
 - **2026-05-21**: 콘텐츠 fetch = Jina Reader + YouTube transcript (자체 readability 구현 X — 안정성·속도).
 - **2026-05-21**: 문서 트리오 = README / CLAUDE.md / build-log.md 역할 분리.
+- **2026-05-25**: LLM = Anthropic Claude → OpenAI `gpt-4o`. SDK·파일명·env key 교체 (claude.ts → llm.ts, ANTHROPIC_API_KEY → OPENAI_API_KEY). prompt template·anchor·mock 분기는 그대로. JSON 응답은 `response_format: json_object`로 강제, prompt caching은 OpenAI가 자동.
 
 ---
 

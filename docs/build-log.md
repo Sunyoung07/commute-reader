@@ -5,6 +5,33 @@
 
 ---
 
+## 2026-05-25 — LLM provider 전환: Anthropic Claude → OpenAI `gpt-4o`
+
+**계기**: 배포 직전 smoke test 단계에서 Anthropic 사용 불가 상황 발생. OpenAI로 즉시 전환.
+
+**전환 범위**:
+- 의존성: `@anthropic-ai/sdk` 제거, `openai` (v6+) 추가
+- env key: `ANTHROPIC_API_KEY` → `OPENAI_API_KEY` (`.env.local`·`.env.example`)
+- 상수 (`lib/constants.ts`): `CLAUDE_MODEL_DEFAULT/MAX_TOKENS` → `OPENAI_MODEL_DEFAULT/MAX_TOKENS` (`gpt-4o`, 16384 동일), `FETCHER_TIMEOUT_MS.claude` → `.openai`
+- 파일: `lib/llm/claude.ts` → `lib/llm/llm.ts` (provider-agnostic 이름). 내부는 `client.messages.create` → `client.chat.completions.create({ response_format: { type: "json_object" }, messages: [{role:"system",...},{role:"user",...}] })`로 교체. 응답 파싱은 `response.choices[0].message.content` → `JSON.parse`로 단순화 (JSON mode 보장).
+- import: `app/api/curate/route.ts`, `lib/prompts/dynamic-compression.ts` 두 곳 경로 변경
+- 문서: `README.md`·`CLAUDE.md`(§3·§10·§12·§17·§23) 갱신
+
+**유지된 부분 (의도적으로 손대지 않음)**:
+- `lib/prompts/dynamic-compression.ts`의 SYSTEM_PROMPT·buildUserPrompt·`getCompressionGuide`·`CHARS_PER_MIN=750` anchor 전부 그대로. wedge의 기술적 코어는 모델 비의존.
+- mock 분기 (`MOCK_LLM=true`)·mock 응답 shape 동일 — UI/DB 흐름 검증 영향 0.
+- JSON schema(`items[]`·`keep_id`·`summary_markdown`·`estimated_read_minutes`·`order_index`) 동일.
+
+**알아둘 점**:
+- OpenAI는 prompt caching이 자동 (1024 tokens 이상 prompt 자동 캐싱). Anthropic의 명시적 `cache_control` 마커 불필요.
+- `gpt-4o` output max 16,384 tokens — `OPENAI_MAX_TOKENS=16384`와 정확히 일치. 시나리오 E(30분×5개, 합산 ~17,000자)에서 한도 근접 가능 → 첫 smoke test에서 잘림 여부 모니터링.
+- JSON mode는 system+user prompt에 "JSON" 단어 포함 필수 — 기존 prompt에 이미 충족.
+- knowledge cutoff·tokenizer 차이로 동일 prompt에서도 출력 톤·자수 분포가 미세하게 다를 수 있음 → smoke test에서 합산 자수가 95~100% 범위 안인지 1차 확인.
+
+**다음 단계**: 실제 `OPENAI_API_KEY` 발급·`.env.local` 채움 → `MOCK_LLM=false`로 켜고 1~2 시나리오 smoke test → 자수·구조·환각 확인 → 안정되면 Vercel env vars에도 등록.
+
+---
+
 ## 2026-05-22 — module-1 Foundation 진입
 
 **의도**: Next.js + shadcn + 의존성·디렉토리 골격·lib/constants/errors·환경변수 명세·README·build-log까지. 도메인 로직은 아직 없음.

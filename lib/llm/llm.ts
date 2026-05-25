@@ -1,12 +1,13 @@
-// Anthropic Claude API 클라이언트 + Mock 모드.
+// OpenAI LLM 클라이언트 + Mock 모드.
 // CLAUDE.md §10 정책: MOCK_LLM=true면 mockResponse 즉시 반환, false면 실제 API 호출.
-// 배포 직전(module-6)에 ANTHROPIC_API_KEY 채우고 MOCK_LLM 해제.
-// Design Ref: §11.1 — 단일 Anthropic SDK 클라이언트.
+// 배포 직전(module-6)에 OPENAI_API_KEY 채우고 MOCK_LLM 해제.
+// Design Ref: §11.1 — 단일 LLM SDK 클라이언트.
+// 2026-05-25: Anthropic Claude → OpenAI 전환. SDK·모델·env key 교체. prompt template은 그대로.
 
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 import {
-  CLAUDE_MAX_TOKENS,
-  CLAUDE_MODEL_DEFAULT,
+  OPENAI_MAX_TOKENS,
+  OPENAI_MODEL_DEFAULT,
   FETCHER_TIMEOUT_MS,
 } from "@/lib/constants";
 import { AppError } from "@/lib/errors";
@@ -42,18 +43,18 @@ export type CurationLLMOutput = {
 
 const isMockMode = () => process.env.MOCK_LLM === "true";
 
-let _client: Anthropic | null = null;
+let _client: OpenAI | null = null;
 
-function getClient(): Anthropic {
+function getClient(): OpenAI {
   if (!_client) {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
+    const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
       throw new AppError(
         "INTERNAL_ERROR",
-        "ANTHROPIC_API_KEY가 설정되지 않았어요. MOCK_LLM=true로 사용하거나 키를 .env.local에 추가하세요."
+        "OPENAI_API_KEY가 설정되지 않았어요. MOCK_LLM=true로 사용하거나 키를 .env.local에 추가하세요."
       );
     }
-    _client = new Anthropic({ apiKey, timeout: FETCHER_TIMEOUT_MS.claude });
+    _client = new OpenAI({ apiKey, timeout: FETCHER_TIMEOUT_MS.openai });
   }
   return _client;
 }
@@ -81,28 +82,25 @@ async function realApiCall(
   const client = getClient();
   const userPrompt = buildUserPrompt(input);
 
-  const response = await client.messages.create({
-    model: CLAUDE_MODEL_DEFAULT,
-    max_tokens: CLAUDE_MAX_TOKENS,
-    system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: userPrompt }],
+  // response_format: json_object — 응답을 100% JSON 문자열로 강제.
+  // system+user 양쪽에 "JSON" 단어 포함 (OpenAI JSON mode 요구사항, dynamic-compression.ts에서 충족).
+  const response = await client.chat.completions.create({
+    model: OPENAI_MODEL_DEFAULT,
+    max_completion_tokens: OPENAI_MAX_TOKENS,
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "user", content: userPrompt },
+    ],
   });
 
-  // 응답에서 JSON block 추출
-  const textBlock = response.content.find((b) => b.type === "text");
-  if (!textBlock || textBlock.type !== "text") {
+  const text = response.choices[0]?.message?.content;
+  if (!text) {
     throw new AppError("EXTERNAL_API_ERROR", "LLM 응답에 텍스트가 없어요.");
   }
-  const text = textBlock.text;
-  const jsonMatch = text.match(/```json\s*([\s\S]*?)\s*```/) ?? text.match(/(\{[\s\S]*\})/);
-  if (!jsonMatch) {
-    throw new AppError(
-      "EXTERNAL_API_ERROR",
-      "LLM 응답에서 JSON을 찾을 수 없어요."
-    );
-  }
+
   try {
-    const parsed = JSON.parse(jsonMatch[1]);
+    const parsed = JSON.parse(text);
     return { items: parsed.items ?? [] };
   } catch {
     throw new AppError("EXTERNAL_API_ERROR", "LLM 응답 JSON 파싱 실패");
@@ -184,7 +182,7 @@ function renderMockSummary(
     ``,
     `### 챕터 1 — 도입`,
     ``,
-    `시간 박스가 충분히 길 때(30분 이상) 표시되는 mock 요약입니다. 챕터별 핵심 + 인용 + 결론 구조를 가지며, 실제 Claude 응답에 가장 가까운 형태입니다.`,
+    `시간 박스가 충분히 길 때(30분 이상) 표시되는 mock 요약입니다. 챕터별 핵심 + 인용 + 결론 구조를 가지며, 실제 LLM 응답에 가장 가까운 형태입니다.`,
     ``,
     `> "원문 인용은 실제 큐레이션에서 표시됩니다."`,
     ``,

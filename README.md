@@ -6,7 +6,7 @@
 
 ## 핵심 아이디어
 
-"시간이 콘텐츠 깊이를 결정한다." 평소에 우리 앱에 URL을 키핑해두고, 출퇴근 같은 이동 시점에 카카오맵으로 산출된 이동시간에 맞춰 Claude가 콘텐츠 N개의 압축률을 동적으로 분배해 모바일 reader 카드로 소화한다.
+"시간이 콘텐츠 깊이를 결정한다." 평소에 우리 앱에 URL을 키핑해두고, 출퇴근 같은 이동 시점에 카카오맵으로 산출된 이동시간에 맞춰 LLM이 콘텐츠 N개의 압축률을 동적으로 분배해 모바일 reader 카드로 소화한다.
 
 ## 실행 (로컬)
 
@@ -26,7 +26,7 @@
 - **Frontend**: Next.js 16 (App Router) + TypeScript strict + Tailwind CSS v4
 - **UI**: shadcn/ui (base-nova preset, base-ui 기반)
 - **DB & Auth**: Supabase (Postgres + Auth + RLS)
-- **LLM**: Anthropic Claude (`claude-sonnet-4-6`)
+- **LLM**: OpenAI (`gpt-4o`)
 - **콘텐츠 추출**: Jina AI Reader (텍스트) + youtube-transcript (영상)
 - **지도**: Kakao Map (대중교통 길찾기)
 - **배포**: Vercel
@@ -44,7 +44,7 @@
 app/                Next.js App Router (인증 그룹 / 메인 그룹 / API routes)
 components/         shadcn UI + 도메인 컴포넌트
 lib/                어댑터·prompt·DB·상수·에러
-  llm/              Anthropic SDK 단일 클라이언트
+  llm/              OpenAI SDK 단일 클라이언트 (provider-agnostic 파일명)
   prompts/          동적 압축률 prompt template + builder
   fetchers/         Jina / YouTube / Kakao 외부 API 어댑터
   db/               Supabase client + 도메인 쿼리

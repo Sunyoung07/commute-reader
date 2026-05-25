@@ -12,6 +12,7 @@ import {
 import { KeepInput } from "@/components/app/keep/KeepInput";
 import { KeepList } from "@/components/app/keep/KeepList";
 import { KeepStatusCounter } from "@/components/app/keep/KeepStatusCounter";
+import { KeepSubcopy } from "@/components/app/keep/KeepSubcopy";
 import { MoodLabel } from "@/components/app/heureum/MoodLabel";
 
 export const metadata = {
@@ -52,11 +53,7 @@ export default async function KeepPage() {
             </>
           )}
         </h1>
-        <p className="text-meta text-text-muted">
-          {count === 0
-            ? "이동 시간 전에 가볍게 쌓아둘까요?"
-            : "이번 출근길에 가볍게?"}
-        </p>
+        <KeepSubcopy count={count} />
       </header>
 
       <KeepStatusCounter

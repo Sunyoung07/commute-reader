@@ -15,7 +15,7 @@ import {
 import { upsertSavedStation } from "@/lib/db/queries/saved-stations";
 import { fetchJinaReader } from "@/lib/fetchers/jina";
 import { fetchYouTubeTranscript } from "@/lib/fetchers/youtube";
-import { callCurationLLM, type CurationContent } from "@/lib/llm/claude";
+import { callCurationLLM, type CurationContent } from "@/lib/llm/llm";
 import {
   CURATION_MAX_CONTENT_COUNT,
   CURATION_MAX_TIME_BOX,

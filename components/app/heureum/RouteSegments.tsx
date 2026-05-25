@@ -1,8 +1,12 @@
+"use client";
+
 // RouteSegments — ODsay 환승 구간 상세 표시.
 // v2 (UI/UX 개선): "수도권" 제거 + 노선 색 칩 + 2행 레이아웃 + cream surface로 paper-in-paper 톤 분리.
 // v3 (2026-05-25): 도보 segment 다시 표시 (gray chip). totalMinutes는 지하철·버스 시간만 합산 — odsay.ts 참조.
+// v5 (2026-05-25): default 접힘 + 헤더 클릭으로 펼침 — 페이지 세로 길이 단축.
 // Anchor §7 V1+ 추가 (Step 0 ODsay 도입 후).
 
+import { useState } from "react";
 import type { RouteSegment } from "@/lib/fetchers/odsay";
 import {
   normalizeLane,
@@ -15,6 +19,8 @@ interface RouteSegmentsProps {
 }
 
 export function RouteSegments({ segments, totalMinutes }: RouteSegmentsProps) {
+  const [open, setOpen] = useState(false);
+
   if (!segments || segments.length === 0) return null;
 
   // v3: 도보 segment도 함께 표시. 환승 수는 지하철·버스 개수로만 카운트.
@@ -25,9 +31,16 @@ export function RouteSegments({ segments, totalMinutes }: RouteSegmentsProps) {
 
   return (
     <div className="space-y-2.5 rounded-2xl bg-surface-base px-4 py-3.5">
-      <div className="flex items-baseline justify-between">
-        <span className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls="route-segments-list"
+        className="flex w-full items-baseline justify-between text-left"
+      >
+        <span className="inline-flex items-center gap-1.5 text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
           경로 상세
+          <Chevron open={open} />
         </span>
         <span
           className="text-meta font-semibold text-text-secondary"
@@ -41,14 +54,40 @@ export function RouteSegments({ segments, totalMinutes }: RouteSegmentsProps) {
             </span>
           ) : null}
         </span>
-      </div>
+      </button>
 
-      <ol className="space-y-1.5">
-        {displaySegments.map((s, i) => (
-          <SegmentRow key={i} segment={s} />
-        ))}
-      </ol>
+      {open && (
+        <ol id="route-segments-list" className="space-y-1.5">
+          {displaySegments.map((s, i) => (
+            <SegmentRow key={i} segment={s} />
+          ))}
+        </ol>
+      )}
     </div>
+  );
+}
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="10"
+      height="10"
+      viewBox="0 0 10 10"
+      fill="none"
+      aria-hidden
+      style={{
+        transform: open ? "rotate(180deg)" : "rotate(0deg)",
+        transition: "transform 150ms ease",
+      }}
+    >
+      <path
+        d="M2 3.5L5 6.5L8 3.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 

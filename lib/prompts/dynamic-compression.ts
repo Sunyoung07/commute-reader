@@ -15,7 +15,7 @@
 // Known limits: 본문 8K tokens 초과 시 chunked 처리 필요 (V2). CLAUDE_MAX_TOKENS 16384는 v7 cap 후 max 5 cards × 5,250자 = 26,250자에 충분.
 
 import { MAX_MIN_PER_CARD } from "@/lib/constants";
-import type { CurationContent } from "@/lib/llm/claude";
+import type { CurationContent } from "@/lib/llm/llm";
 
 /**
  * 한국어 묵독 속도 anchor — 학술 base + 학습된 reader 보정.
