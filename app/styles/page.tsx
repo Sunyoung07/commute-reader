@@ -90,6 +90,35 @@ const TYPE_SCALE = [
   },
 ];
 
+// CarriageRow demo samples — 고정 ISO (server component purity OK).
+// 시간이 지나면 "X일 전"이 자연스럽게 늘어남 = 의도된 동작.
+const CARRIAGE_SAMPLES: Array<{
+  label: string;
+  keptAt: string;
+  compression: number | undefined;
+}> = [
+  {
+    label: "좌표 미산출 — 압축률 숨김",
+    keptAt: "2026-05-25T16:25:00Z",
+    compression: undefined,
+  },
+  {
+    label: "원문 그대로 (17%↓)",
+    keptAt: "2026-05-25T13:00:00Z",
+    compression: 0.17,
+  },
+  {
+    label: "한 입 크기 (60%↓)",
+    keptAt: "2026-05-24T16:00:00Z",
+    compression: 0.6,
+  },
+  {
+    label: "훑어보기 (85%↓)",
+    keptAt: "2026-05-18T16:00:00Z",
+    compression: 0.85,
+  },
+];
+
 const RADII = [
   { name: "sm", calc: "× 0.6", value: "8.4px" },
   { name: "md", calc: "× 0.8", value: "11.2px" },
@@ -484,19 +513,20 @@ export default function StylesPage() {
       <Section
         number="13"
         title="CarriageRow — 큐 미리보기 카드"
-        sub="components/app/heureum/CarriageRow.tsx · compression에 따라 막대 1~4개 · width 점차 축소."
+        sub="components/app/heureum/CarriageRow.tsx · SourceDot + title + (source · 키핑 날짜) + 압축률(선택). v2에서 막대 시각화 제거 — 직관 약함."
       >
         <div className="space-y-3 rounded-xl border border-divider bg-surface-card p-5">
-          {[0.2, 0.45, 0.65, 0.85].map((c) => (
-            <div key={c} className="space-y-1.5">
+          {CARRIAGE_SAMPLES.map((s) => (
+            <div key={s.label} className="space-y-1.5">
               <span className="block text-caption font-mono text-text-muted">
-                compression={c.toFixed(2)} · bars={c > 0.7 ? 1 : c > 0.5 ? 2 : c > 0.3 ? 3 : 4}
+                {s.label}
               </span>
               <CarriageRow
                 url="https://brunch.co.kr/@brunch/1"
                 title="제품 전략 미팅 노트"
-                meta="글 · brunch.co.kr"
-                compression={c}
+                source="글 · brunch.co.kr"
+                keptAt={s.keptAt}
+                compression={s.compression}
               />
             </div>
           ))}

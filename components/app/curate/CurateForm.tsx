@@ -561,8 +561,8 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
         );
       })()}
 
-      {/* 5) CarriageRow 큐 미리보기 — 좌표 확정 후에만 (Option α) */}
-      {hasRoute && queuePreview.length > 0 && (
+      {/* 5) CarriageRow 큐 미리보기 — 항상 표시. 압축률은 좌표 확정 후에만 (Option α-1) */}
+      {queuePreview.length > 0 && (
         <section className="space-y-2">
           <h2 className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
             오늘의 큐 · 가장 오래된 순
@@ -573,13 +573,13 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
                 <CarriageRow
                   url={keep.url}
                   title={keep.title ?? getHostname(keep.url)}
-                  meta={
+                  source={
                     keep.content_type === "youtube"
                       ? "YouTube"
                       : getHostname(keep.url)
                   }
-                  compression={compression}
-                  pulse={pulse}
+                  keptAt={keep.created_at}
+                  compression={hasRoute ? compression : undefined}
                 />
               </li>
             ))}
