@@ -35,6 +35,8 @@ export const FETCHER_TIMEOUT_MS = {
   claude: 60_000,
   // Keep 추가 시 og:title/oEmbed fetch — UX 최우선, 짧게.
   ogTitle: 3_000,
+  // ODsay 대중교통 길찾기 — 평균 응답 1~2초, 5초면 충분.
+  odsay: 5_000,
 } as const;
 
 // Dev 환경 약속 (CLAUDE.md §22)

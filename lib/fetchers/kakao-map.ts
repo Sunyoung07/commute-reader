@@ -1,13 +1,14 @@
-// 카카오맵 어댑터 — 주소 검색 (좌표 변환) + 두 좌표 간 대중교통 시간 추정.
+// 카카오맵 어댑터 — 주소 검색 (좌표 변환).
 //
-// V1 정책: 카카오 모빌리티 대중교통 API는 별도 비즈니스 인증이 필요해서,
-//          주소 검색(공개 API) + Haversine 직선 거리 + 도시 대중교통 평균 속도로 추정.
-//          ±5~10분 오차 허용 가능 (사용자는 시간 박스 슬라이더로 조정 가능).
-// V2: 카카오 모빌리티 또는 OpenTransitMap API 직접 호출.
+// v0.2 (2026-05-25): getRouteDuration에 ODsay 우선 + Haversine fallback 도입.
+//   카카오 주소 API로 좌표 변환 → ODsay로 환승 포함 정확한 시간 → 실패 시 Haversine 추정.
+//   ODsay 오차 ±2~3분, Haversine 오차 ±15분.
+// v0.1 (기존): 카카오 모빌리티 API 비즈니스 인증 부담 → Haversine만 사용.
 
 import { AppError } from "@/lib/errors";
 import { FETCHER_TIMEOUT_MS } from "@/lib/constants";
 import { estimateTransitMinutes, haversineKm } from "@/lib/utils/distance";
+import { fetchOdsayRoute } from "@/lib/fetchers/odsay";
 
 const KAKAO_ADDRESS_URL =
   "https://dapi.kakao.com/v2/local/search/address.json";
@@ -176,7 +177,8 @@ export async function searchPlaces(
 }
 
 /**
- * 출발지·도착지 주소 → 좌표 변환 + 시간 추정.
+ * 출발지·도착지 주소 → 좌표 변환 + 시간 산출.
+ * ODsay 우선 (환승 포함 정확한 대중교통 시간) → 실패 시 Haversine fallback (직선 + 25km/h 추정).
  */
 export async function getRouteDuration(
   originQuery: string,
@@ -186,12 +188,29 @@ export async function getRouteDuration(
     searchAddress(originQuery),
     searchAddress(destinationQuery),
   ]);
-  const km = haversineKm(origin, destination);
-  const minutes = estimateTransitMinutes(km);
-  return {
-    origin,
-    destination,
-    duration_minutes: minutes,
-    distance_km: Math.round(km * 10) / 10,
-  };
+
+  // 1) ODsay 우선 — 환승 포함 정확한 대중교통 시간
+  try {
+    const odsay = await fetchOdsayRoute({ origin, destination });
+    return {
+      origin,
+      destination,
+      duration_minutes: odsay.duration_minutes,
+      distance_km: odsay.distance_km,
+    };
+  } catch (err) {
+    // 2) ODsay 실패 → Haversine fallback (안전망)
+    // 실패 사유: ODSAY_API_KEY 미설정, 700m 이내, 검색 결과 없음, timeout 등
+    console.warn(
+      "[kakao-map] ODsay 실패, Haversine fallback:",
+      err instanceof Error ? err.message : err,
+    );
+    const km = haversineKm(origin, destination);
+    return {
+      origin,
+      destination,
+      duration_minutes: estimateTransitMinutes(km),
+      distance_km: Math.round(km * 10) / 10,
+    };
+  }
 }
