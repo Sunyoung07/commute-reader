@@ -29,7 +29,7 @@ export async function fetchYouTubeTranscript(url: string): Promise<YouTubeResult
     if (!content) {
       throw new AppError(
         "EXTERNAL_API_ERROR",
-        "이 영상엔 자막이 없어 본문을 추출할 수 없어요."
+        "자막이 없어서 요약을 만들 수 없어요."
       );
     }
     return { content, title: null }; // youtube-transcript는 title 별도로 안 줌
@@ -39,7 +39,7 @@ export async function fetchYouTubeTranscript(url: string): Promise<YouTubeResult
     if (msg.includes("transcript") || msg.includes("disabled") || msg.includes("subtitle")) {
       throw new AppError(
         "EXTERNAL_API_ERROR",
-        "이 영상은 자막을 가져올 수 없어요 (자막 없음 또는 비공개)."
+        "자막을 가져올 수 없어요. (없거나 비공개)"
       );
     }
     throw new AppError(

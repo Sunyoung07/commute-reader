@@ -59,7 +59,7 @@ export async function POST(request: Request) {
       );
       throw new AppError(
         "VALIDATION_ERROR",
-        issue?.message ?? "잘못된 입력입니다."
+        issue?.message ?? "잘못된 입력이에요."
       );
     }
 
@@ -84,7 +84,7 @@ export async function POST(request: Request) {
       {
         error: {
           code: "INTERNAL_ERROR",
-          message: "예상치 못한 오류가 발생했습니다.",
+          message: "잠시 후 다시 시도해주세요.",
         },
       },
       { status: 500 }

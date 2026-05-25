@@ -15,7 +15,7 @@ const SignUpSchema = z
     passwordConfirm: z.string().min(1, "비밀번호 확인을 입력하세요."),
   })
   .refine((d) => d.password === d.passwordConfirm, {
-    message: "비밀번호가 일치하지 않습니다.",
+    message: "비밀번호가 일치하지 않아요.",
     path: ["passwordConfirm"],
   });
 
@@ -66,7 +66,7 @@ export async function signUpAction(
   if (signUpError) {
     const msg = signUpError.message.toLowerCase();
     if (msg.includes("already") || msg.includes("exists")) {
-      return { errors: { nickname: "이미 사용 중인 닉네임입니다." } };
+      return { errors: { nickname: "이미 사용 중인 닉네임이에요." } };
     }
     return { errors: { form: signUpError.message } };
   }
@@ -80,7 +80,7 @@ export async function signUpAction(
   if (signInError) {
     return {
       errors: {
-        form: "회원가입은 완료됐지만 자동 로그인에 실패했습니다. 로그인 페이지에서 다시 시도해주세요.",
+        form: "가입은 됐어요. 로그인 페이지에서 한 번 더 시도해주세요.",
       },
     };
   }

@@ -123,11 +123,11 @@ export async function searchAddress(query: string): Promise<Coordinates> {
     if (isAbort) {
       throw new AppError(
         "EXTERNAL_API_TIMEOUT",
-        "주소 검색이 시간 안에 응답하지 않았어요."
+        "주소 검색이 너무 오래 걸려요. 다시 시도해주세요."
       );
     }
     if (e instanceof AppError) throw e;
-    throw new AppError("EXTERNAL_API_ERROR", "주소 검색 중 오류");
+    throw new AppError("EXTERNAL_API_ERROR", "주소 검색에 실패했어요.");
   }
 }
 
@@ -194,11 +194,11 @@ export async function searchPlaces(
     if (isAbort) {
       throw new AppError(
         "EXTERNAL_API_TIMEOUT",
-        "검색이 시간 안에 응답하지 않았어요."
+        "검색이 너무 오래 걸려요. 다시 시도해주세요."
       );
     }
     if (e instanceof AppError) throw e;
-    throw new AppError("EXTERNAL_API_ERROR", "검색 중 오류");
+    throw new AppError("EXTERNAL_API_ERROR", "검색에 실패했어요.");
   } finally {
     clearTimeout(timer);
   }

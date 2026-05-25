@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     }
     console.error("[/api/places/search]", e);
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: "검색 중 오류" } },
+      { error: { code: "INTERNAL_ERROR", message: "검색 중 오류가 났어요." } },
       { status: 500 }
     );
   }

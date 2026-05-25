@@ -12,7 +12,7 @@ export function validateNickname(nickname: string): { ok: true } | { ok: false; 
   if (!NICKNAME_PATTERN.test(nickname)) {
     return {
       ok: false,
-      reason: "닉네임은 영문·숫자·언더스코어(_) 3~20자만 가능합니다.",
+      reason: "닉네임은 영문·숫자·_ 3~20자만 가능해요.",
     };
   }
   return { ok: true };

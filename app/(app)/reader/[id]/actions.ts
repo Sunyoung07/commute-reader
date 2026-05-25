@@ -23,7 +23,7 @@ export async function markItemReadAction(
 ): Promise<ActionResult> {
   const parsed = Schema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: "잘못된 입력" };
+    return { ok: false, error: "잘못된 입력이에요." };
   }
 
   const supabase = await createSupabaseServerClient();

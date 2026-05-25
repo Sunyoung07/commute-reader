@@ -8,7 +8,7 @@ import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/db/supabase";
 import { updateKeepStatus } from "@/lib/db/queries/keeps";
 
-const IdSchema = z.string().uuid("잘못된 ID입니다.");
+const IdSchema = z.string().uuid("잘못된 ID예요.");
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -19,7 +19,7 @@ export type ActionResult = { ok: true } | { ok: false; error: string };
 export async function removeKeepAction(keepId: string): Promise<ActionResult> {
   const parsed = IdSchema.safeParse(keepId);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "잘못된 ID" };
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "잘못된 ID예요." };
   }
 
   const supabase = await createSupabaseServerClient();

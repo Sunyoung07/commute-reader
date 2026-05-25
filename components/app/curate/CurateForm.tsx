@@ -320,7 +320,7 @@ export function CurateForm({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-24">
       {/* 0) 자주 가는 역 chip (v1.12 — saved_stations 있을 때만) */}
       {savedStations.length > 0 && (
         <StationChips stations={savedStations} onPick={handlePickStation} />
@@ -735,34 +735,45 @@ export function CurateForm({
         </section>
       )}
 
-      {/* 6) CTA */}
-      <Button
-        type="button"
-        onClick={startCuration}
-        disabled={isCurating || queueCount === 0}
-        className="w-full"
-        size="lg"
-        style={{ boxShadow: "var(--shadow-strong)" }}
-      >
-        <span className="flex-1 text-left">
-          {isCurating ? "정거장 준비 중..." : "비우러 가기 →"}
-        </span>
-        {!isCurating && (
-          <span
-            className="text-meta opacity-70"
-            style={{ fontVariantNumeric: "tabular-nums" }}
-          >
-            약 {minutes}분 · {count}개
-          </span>
-        )}
-      </Button>
-
       {/* 7) Empty state */}
       {queueCount === 0 && (
         <p className="text-center text-meta text-text-muted">
           큐가 비어있어요. 먼저 Keep에 키핑해주세요.
         </p>
       )}
+
+      {/* 6) CTA — 화면 하단 floating action button. layout의 max-w-md mirror.
+              safe-area 대응 (iOS 노치). pointer-events: outer none / inner auto 패턴으로
+              FAB 좌우 빈 공간은 클릭 가능 영역에서 제외. */}
+      <div
+        className="pointer-events-none fixed inset-x-0 z-30 px-4"
+        style={{
+          bottom: "max(env(safe-area-inset-bottom), 0.75rem)",
+        }}
+      >
+        <div className="pointer-events-auto mx-auto max-w-md">
+          <Button
+            type="button"
+            onClick={startCuration}
+            disabled={isCurating || queueCount === 0}
+            className="w-full"
+            size="lg"
+            style={{ boxShadow: "var(--shadow-strong)" }}
+          >
+            <span className="flex-1 text-left">
+              {isCurating ? "정거장 준비 중..." : "비우러 가기 →"}
+            </span>
+            {!isCurating && (
+              <span
+                className="text-meta opacity-70"
+                style={{ fontVariantNumeric: "tabular-nums" }}
+              >
+                약 {minutes}분 · {count}개
+              </span>
+            )}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

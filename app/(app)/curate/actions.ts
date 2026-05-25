@@ -29,7 +29,7 @@ export async function saveRouteAction(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "잘못된 입력",
+      error: parsed.error.issues[0]?.message ?? "잘못된 입력이에요.",
     };
   }
 
@@ -54,7 +54,7 @@ export async function saveRouteAction(
     return { ok: true };
   } catch (e) {
     console.error("[saveRouteAction]", e);
-    return { ok: false, error: "경로 저장 중 오류" };
+    return { ok: false, error: "경로 저장 중 오류가 났어요." };
   }
 }
 
@@ -62,7 +62,7 @@ export async function deleteSavedRouteAction(
   routeId: string
 ): Promise<ActionResult> {
   if (!z.string().uuid().safeParse(routeId).success) {
-    return { ok: false, error: "잘못된 ID" };
+    return { ok: false, error: "잘못된 ID예요." };
   }
   const supabase = await createSupabaseServerClient();
   const {
@@ -76,6 +76,6 @@ export async function deleteSavedRouteAction(
     return { ok: true };
   } catch (e) {
     console.error("[deleteSavedRouteAction]", e);
-    return { ok: false, error: "경로 삭제 중 오류" };
+    return { ok: false, error: "경로 삭제 중 오류가 났어요." };
   }
 }

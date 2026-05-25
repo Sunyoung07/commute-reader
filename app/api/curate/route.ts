@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       throw new AppError(
         "VALIDATION_ERROR",
-        parsed.error.issues[0]?.message ?? "잘못된 입력입니다."
+        parsed.error.issues[0]?.message ?? "잘못된 입력이에요."
       );
     }
     const { time_box_minutes, content_count, mode } = parsed.data;
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     if (mode === "route" && !routeId) {
       throw new AppError(
         "VALIDATION_ERROR",
-        "route 모드에는 route_id가 필요합니다."
+        "route 모드에는 route_id가 필요해요."
       );
     }
 
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
     if (routeId) {
       const route = await findSavedRoute(routeId, user.id);
       if (!route) {
-        throw new AppError("VALIDATION_ERROR", "유효하지 않은 경로입니다.");
+        throw new AppError("VALIDATION_ERROR", "유효하지 않은 경로예요.");
       }
     }
 

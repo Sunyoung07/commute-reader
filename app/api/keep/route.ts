@@ -23,7 +23,7 @@ const KeepInputSchema = z.object({
   url: z
     .string()
     .min(1, "URL을 입력하세요.")
-    .refine(isValidHttpUrl, { message: "http(s)로 시작하는 유효한 URL이어야 합니다." }),
+    .refine(isValidHttpUrl, { message: "http(s)로 시작하는 URL이어야 해요." }),
 });
 
 // CORS — 크롬 확장(chrome-extension://) + own origin만 허용. credentials 함께.
@@ -64,7 +64,7 @@ function errorResponse(e: unknown, request: Request): NextResponse {
       {
         error: {
           code: "INTERNAL_ERROR",
-          message: "예상치 못한 오류가 발생했습니다.",
+          message: "잠시 후 다시 시도해주세요.",
         },
       },
       { status: 500 }
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       throw new AppError(
         "VALIDATION_ERROR",
-        parsed.error.issues[0]?.message ?? "잘못된 입력입니다."
+        parsed.error.issues[0]?.message ?? "잘못된 입력이에요."
       );
     }
 
@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     if (count >= KEEP_QUEUE_HARD_LIMIT) {
       throw new AppError(
         "KEEP_LIMIT_REACHED",
-        "큐가 가득 찼습니다. 지금 큐레이션을 시작해 소화한 후 다시 추가하세요.",
+        "큐가 가득 찼어요. 지금 큐레이션을 시작해 비워주세요.",
         { suggestion: "start_curation" }
       );
     }
@@ -157,7 +157,7 @@ export async function GET(request: Request) {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
-      throw new AppError("UNAUTHORIZED", "로그인이 필요합니다.");
+      throw new AppError("UNAUTHORIZED", "로그인이 필요해요.");
     }
     const data = await listQueuedKeeps(user.id);
     return withCors(NextResponse.json({ data }), request);
