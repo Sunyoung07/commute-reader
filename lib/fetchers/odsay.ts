@@ -126,14 +126,18 @@ export async function fetchOdsayRoute(input: {
 
   // ODsay는 SX=경도, SY=위도 (lng/lat) 순서 — 우리 lat/lng와 매핑 주의
   // SearchPathType — 1=지하철, 2=버스, 0=전체(default).
-  // 1 사용: default(전체)는 강남↔시청 같은 케이스에 환승 0인 직행 버스를 1순위로 반환하는 문제 차단.
-  // 제품 정체성 "출퇴근 지하철"과도 일관.
+  //   default(전체)는 강남↔시청 같은 케이스에 환승 0인 직행 버스를 1순위로 반환하므로 1로 제한.
+  // OPT — 0=추천(default), 1=최소시간, 2=최소환승, 3=최소도보.
+  //   default(추천)는 시간 최단을 우선해서 동일 호선 직통(2호선 강남→시청 ~18분) 대신
+  //   환승 2번 짧은 경로(25분, 사용자 인지엔 더 번거로움)를 추천하는 경우 발생.
+  //   2(최소환승) 사용 → 동일 호선이면 직통 우선, 다른 노선이면 환승 적은 경로.
   const params = new URLSearchParams({
     SX: String(input.origin.lng),
     SY: String(input.origin.lat),
     EX: String(input.destination.lng),
     EY: String(input.destination.lat),
     SearchPathType: "1",
+    OPT: "2",
     apiKey,
   });
   const url = `${ODSAY_ENDPOINT}?${params.toString()}`;
@@ -169,7 +173,27 @@ export async function fetchOdsayRoute(input: {
       );
     }
 
-    const path = json.result?.path?.[0];
+    // ODsay는 OPT=2여도 path[]를 환승 최소 순으로 정렬해주지 않음.
+    // path[0]은 종종 시간 최단인 환승 3회 경로. 우리는 직접 sort:
+    //   1순위: unique 노선 수 (같은 호선 연속 = 1개. 직통 = 최우선)
+    //   2순위: totalTime (직통끼리는 짧은 것)
+    // 예) 강남↔시청: ODsay path[0]=신분당→3호선→2호선(환승2회 40분)이지만
+    //     실제 사용자가 원하는 path[4]=2호선 직통(41분)을 1순위로 끌어올림.
+    const paths = json.result?.path ?? [];
+    const uniqueLaneCount = (p: { subPath?: OdsaySubPath[] }): number => {
+      const lanes = (p.subPath ?? [])
+        .filter((sp) => sp.trafficType !== 3)
+        .map((sp) => sp.lane?.[0]?.name ?? sp.lane?.[0]?.busNo ?? "")
+        .filter(Boolean);
+      return new Set(lanes).size;
+    };
+    paths.sort((a, b) => {
+      const la = uniqueLaneCount(a);
+      const lb = uniqueLaneCount(b);
+      if (la !== lb) return la - lb;
+      return (a.info?.totalTime ?? 999) - (b.info?.totalTime ?? 999);
+    });
+    const path = paths[0];
     const info = path?.info;
     if (!info || typeof info.totalTime !== "number") {
       throw new AppError(

@@ -15,7 +15,11 @@ export function AppNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex gap-1 text-sm">
+    <nav
+      role="tablist"
+      aria-label="주요 탭"
+      className="inline-flex gap-1 rounded-full bg-surface-soft p-1 text-sm"
+    >
       {items.map((item) => {
         const isActive =
           pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -23,11 +27,13 @@ export function AppNav() {
           <Link
             key={item.href}
             href={item.href}
+            role="tab"
+            aria-selected={isActive}
             className={cn(
-              "rounded-full px-3 py-1.5 text-meta transition-colors",
+              "rounded-full px-4 py-1.5 text-meta transition-colors",
               isActive
-                ? "bg-accent-bg-soft font-semibold text-accent-fg"
-                : "text-text-muted hover:bg-surface-soft hover:text-text-primary"
+                ? "bg-accent-bg-soft font-semibold text-accent-fg shadow-soft"
+                : "text-text-muted hover:text-text-primary"
             )}
           >
             {item.label}

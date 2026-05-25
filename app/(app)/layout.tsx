@@ -50,7 +50,7 @@ export default async function AppLayout({
               </form>
             </div>
           </div>
-          <div className="border-t py-2">
+          <div className="flex justify-center border-t py-2">
             <AppNav />
           </div>
         </div>
