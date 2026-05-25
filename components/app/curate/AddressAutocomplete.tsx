@@ -21,6 +21,8 @@ interface AddressAutocompleteProps {
   onSelect: (place: Place) => void;
   placeholder?: string;
   disabled?: boolean;
+  /** 카카오 category_group_code 필터 (예: "SW8" 지하철역). v1.12 — 역 한정 검색 */
+  categoryGroupCode?: string;
 }
 
 const DEBOUNCE_MS = 300;
@@ -33,6 +35,7 @@ export function AddressAutocomplete({
   onSelect,
   placeholder,
   disabled,
+  categoryGroupCode,
 }: AddressAutocompleteProps) {
   const [results, setResults] = useState<Place[]>([]);
   const [open, setOpen] = useState(false);
@@ -59,7 +62,10 @@ export function AddressAutocomplete({
         const res = await fetch("/api/places/search", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ q: trimmed }),
+          body: JSON.stringify({
+            q: trimmed,
+            ...(categoryGroupCode ? { categoryGroupCode } : {}),
+          }),
         });
         if (!res.ok) {
           setResults([]);
@@ -76,7 +82,7 @@ export function AddressAutocomplete({
       }
     }, DEBOUNCE_MS);
     return () => clearTimeout(handle);
-  }, [value]);
+  }, [value, categoryGroupCode]);
 
   useEffect(() => {
     const handle = (e: MouseEvent) => {

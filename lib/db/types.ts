@@ -47,6 +47,17 @@ export interface CurationRow {
   created_at: string;
 }
 
+export interface SavedStationRow {
+  id: string;
+  user_id: string;
+  station_name: string;
+  lat: number;
+  lng: number;
+  use_count: number;
+  last_used_at: string;
+  created_at: string;
+}
+
 export interface CurationItemRow {
   id: string;
   curation_id: string;

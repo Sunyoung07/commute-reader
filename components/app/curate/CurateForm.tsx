@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import type { KeepRow } from "@/lib/db/types";
+import type { KeepRow, SavedStationRow } from "@/lib/db/types";
 import {
   CURATION_MAX_CONTENT_COUNT,
   MAX_MIN_PER_CARD,
@@ -22,6 +22,7 @@ import {
 } from "@/lib/utils/tier-from-time";
 import { getHostname } from "@/lib/utils/url";
 import { AddressAutocomplete } from "@/components/app/curate/AddressAutocomplete";
+import { StationChips } from "@/components/app/curate/StationChips";
 import { AutoTimePill } from "@/components/app/heureum/AutoTimePill";
 import { CarriageRow } from "@/components/app/heureum/CarriageRow";
 import { RouteSegments } from "@/components/app/heureum/RouteSegments";
@@ -31,13 +32,19 @@ import type { RouteSegment } from "@/lib/fetchers/odsay";
 interface CurateFormProps {
   queueKeeps: KeepRow[];
   queueCount: number;
+  /** /curate 진입 시 listSavedStations(user.id, limit=5) 결과 — 자주 가는 역 chip 노출용 (v1.12) */
+  savedStations: SavedStationRow[];
 }
 
 type Coord = { lat: number; lng: number; address: string };
 
 const DEFAULT_MINUTES = 25;
 
-export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
+export function CurateForm({
+  queueKeeps,
+  queueCount,
+  savedStations,
+}: CurateFormProps) {
   const router = useRouter();
 
   // State
@@ -235,6 +242,9 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
             content_count: count,
             mode: "manual",
             route_id: null,
+            // v1.12 — saved_stations 자동 upsert용. coord 있을 때만.
+            originCoord,
+            destCoord,
           }),
         });
         const json = await res.json();
@@ -279,8 +289,36 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
 
   const minutesEdited = presetMinutes !== null && minutes !== presetMinutes;
 
+  // v1.12 — chip 클릭 → 빈 input에 자동 채움 (origin 우선, 차면 destination)
+  const handlePickStation = (s: SavedStationRow) => {
+    const coord: Coord = {
+      lat: s.lat,
+      lng: s.lng,
+      address: s.station_name,
+    };
+    if (!originCoord) {
+      setOrigin(s.station_name);
+      setOriginCoord(coord);
+    } else if (!destCoord) {
+      setDestination(s.station_name);
+      setDestCoord(coord);
+    } else {
+      // 둘 다 차있으면 origin 교체
+      setOrigin(s.station_name);
+      setOriginCoord(coord);
+      setRouteSegments(null);
+      setRouteSource(null);
+      setPresetMinutes(null);
+    }
+  };
+
   return (
     <div className="space-y-4">
+      {/* 0) 자주 가는 역 chip (v1.12 — saved_stations 있을 때만) */}
+      {savedStations.length > 0 && (
+        <StationChips stations={savedStations} onPick={handlePickStation} />
+      )}
+
       {/* 1) ROUTE PANEL */}
       <section className="space-y-3 rounded-2xl border border-divider bg-surface-card px-4 py-4">
         <h2 className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
@@ -313,7 +351,8 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
                   address: place.address,
                 });
               }}
-              placeholder="예: 신촌역, 서울 서대문구 신촌로"
+              placeholder="역 이름 — 예: 강남역, 신촌"
+              categoryGroupCode="SW8"
             />
           </div>
           <div className="space-y-1.5">
@@ -341,7 +380,8 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
                   address: place.address,
                 });
               }}
-              placeholder="예: 강남역, 서울 강남구 테헤란로"
+              placeholder="역 이름 — 예: 강남역, 잠실"
+              categoryGroupCode="SW8"
             />
           </div>
         </div>

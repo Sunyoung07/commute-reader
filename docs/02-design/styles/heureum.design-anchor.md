@@ -225,7 +225,9 @@ font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-se
   - ✅ Slider 제거 → ± 버튼으로 대체 (a11y aria-label 보강)
   - ✅ `lib/utils/tier-from-time.ts` 신규 — tierFromTime / compressionFromTime (CurateForm·CarriageRow·ResultIndicator 단일 진실원)
 - **V2 / 보류**:
-  - 🟡 **즐겨찾기 UI 배제** (V1 결정 2026-05-25 — 사용자 결정: 신중한 디자인 후 V2 노출) — preset 칩·저장·삭제 미노출. `saved_routes` 테이블·서버 액션·쿼리는 코드에 보존.
+  - ✅ **자주 가는 역 chip** (v1.12) — `saved_stations` 신규 테이블, 큐레이션 실행 시 자동 upsert. /curate 진입 시 최근 5개 chip 노출. 1탭으로 빈 input에 자동 채움 (origin → dest 순). 시안 preset 칩의 V1.5 형태.
+  - ✅ **역 한정 검색** (v1.12) — AddressAutocomplete에 categoryGroupCode="SW8" → 카페·식당·POI 미노출. product 정체성 "출퇴근=지하철" 강화.
+  - 🟡 **즐겨찾기 경로 UI(saved_routes) 배제 유지** — preset 칩 출발+도착 쌍은 V2. `saved_routes` 테이블 코드 보존.
   - 🔴 V2: preset 칩 (시안의 핵심 메커니즘 — 출근길/퇴근길 1탭)
   - 🔴 V2: 무드 자동 전환 (출근/퇴근/주말 컨텍스트)
   - 🔴 V2: 카카오맵 신뢰 뱃지 (yellow chip)
@@ -297,6 +299,7 @@ font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-se
 - ✅ /curate Slider tang + 카드화 + heading·숫자 톤 + CTA shadow + alert Heureum
 - ✅ /curate **Step 3c Option B** (즐겨찾기 UI 제외) — AutoTimePill + ± 카운터 + 결과 인디케이터 + CarriageRow
 - ✅ /signin·signup (auth) layout 브랜드 + heading + 친근 카피 + raw 색 제거 + 링크 tang
+- ✅ /curate 지하철 역 한정 검색 + 자주 가는 역 chip(자동 누적) + 도보 segment 숨김 (v1.12)
 - ✅ Reader markdown 구조 분기 (prompt v0.8 — TL;DR + 핵심 + 인용 + 섹션 헤더, Task #10 완료)
 - ✅ 무드 자동 caption (`MoodLabel` — /curate·/keep 헤더에 "출근길이에요 · 오전 8:14")
 - 🟡 Reader 압축 strip — v1.10에서 UI 제거 (시간 기반 vs 자수 기반 충돌). DB 컬럼·migration·유틸은 V2 보존.
@@ -434,3 +437,4 @@ Layer 7. Style guide page   — /styles       (살아있는 카탈로그)
 | 2026-05-25 | v1.9 — 핵심 가치 부합 보류 3건 해소: (1) Reader prompt 가이드 분기 v0.8 (Task #10) — 3~5분=TL;DR+핵심+인용, 5~7분=+섹션 헤더. wedge 기술적 심장 완성. (2) 무드 자동 caption (MoodLabel) — /curate·/keep 헤더에 시간대별 컨텍스트 (출근길/퇴근길/주말/시간). 시안 HEUREUM_MOODS 단순화 V1. (3) Reader 압축 strip — `curation_items.original_chars` 컬럼 추가 (migration 0002_body_chars.sql), curate orchestrator에서 본문 자수 저장, 카드 헤더에 "8,400자 → 2,100자 · 75%↓" tang-soft chip 표시. compressionStrip/formatChars 유틸. 기존 데이터 null fallback 안전. |
 | 2026-05-25 | v1.10 — 압축 strip UI 제거 (자수 기반 vs 시간 기반 충돌). ResultIndicator의 시간 기반 compression(compressionFromTime)과 카드 strip의 자수 기반(1-summary/original)이 다른 숫자로 표시되어 사용자 혼란 + LLM 약속 미지킴 시 거짓 숫자 위험. Reader 카드 헤더의 "N분 · 원문 ↗"이 시간 정보 충분 + ResultIndicator·CarriageRow·prose-heureum이 wedge 3중 시각화. DB 컬럼·migration·format-chars 유틸은 V2 가능성 위해 보존 (사용자가 supabase db push 이미 적용함). |
 | 2026-05-25 | v1.11 — 제출 전 self-audit (5 페르소나) 보강: (1) Step 0 ODsay 길찾기 도입 — Haversine 추정(±15분 오차) → 환승 포함 정확한 대중교통 시간(±2~3분), Haversine fallback 유지. wedge "이동 시간 자동 산출" 정체성 회복. (2) `app/error.tsx`·`not-found.tsx` 신규 — runtime 에러·404 한국어 fallback (white screen 회피). (3) viewport meta 명시 (iOS Safari focus zoom 회피). (4) failed_urls UI — 추출 실패 host 목록 toast 노출. 신규 4파일: lib/fetchers/odsay.ts, app/error.tsx, app/not-found.tsx. |
+| 2026-05-25 | v1.12 — /curate 지하철 역 한정 + 자주 가는 역 chip + 도보 숨김. (1) `searchPlaces`에 `categoryGroupCode` param 추가, AddressAutocomplete에 "SW8" 전달 → 카페·식당·POI 미노출, 역만. placeholder "역 이름 — 예: 강남역". (2) `saved_stations` 테이블 신규 (migration 0003). 큐레이션 실행 시 origin/destination 자동 upsert + use_count++. (3) StationChips 신규 — chip 1줄(최근 5개), 빈 input에 자동 채움. (4) RouteSegments에서 walk row 필터 (totalMinutes·환승 수는 도보 포함 합산 그대로). 신규 4파일: supabase/migrations/0003_saved_stations.sql, lib/db/queries/saved-stations.ts, components/app/curate/StationChips.tsx. ⚠️ 사용자 supabase db push 필요. |

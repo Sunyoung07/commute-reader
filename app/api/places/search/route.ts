@@ -8,6 +8,8 @@ import { AppError, isAppError } from "@/lib/errors";
 
 const Schema = z.object({
   q: z.string().min(1).max(100),
+  // 카카오 category_group_code (예: "SW8" = 지하철역). V1.12: 역 한정 검색용.
+  categoryGroupCode: z.string().max(8).optional(),
 });
 
 export async function POST(request: Request) {
@@ -26,7 +28,11 @@ export async function POST(request: Request) {
       throw new AppError("VALIDATION_ERROR", "검색어가 필요해요.");
     }
 
-    const places = await searchPlaces(parsed.data.q, 10);
+    const places = await searchPlaces(
+      parsed.data.q,
+      10,
+      parsed.data.categoryGroupCode,
+    );
     return NextResponse.json({ data: places });
   } catch (e) {
     if (isAppError(e)) {

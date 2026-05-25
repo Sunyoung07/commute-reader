@@ -5,6 +5,7 @@
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/db/supabase";
 import { countQueued, listQueuedKeeps } from "@/lib/db/queries/keeps";
+import { listSavedStations } from "@/lib/db/queries/saved-stations";
 import { CurateForm } from "@/components/app/curate/CurateForm";
 import { MoodLabel } from "@/components/app/heureum/MoodLabel";
 
@@ -20,9 +21,11 @@ export default async function CuratePage() {
   if (!user) redirect("/signin");
 
   // 즐겨찾기 경로는 V1 UI 배제 (Anchor §10.1). saved_routes 백엔드는 보존.
-  const [queueCount, queueKeeps] = await Promise.all([
+  // v1.12: saved_stations chip 노출 (최근 5개, 큐레이션 실행 시 자동 누적).
+  const [queueCount, queueKeeps, savedStations] = await Promise.all([
     countQueued(user.id),
     listQueuedKeeps(user.id),
+    listSavedStations(user.id, 5),
   ]);
 
   return (
@@ -44,7 +47,11 @@ export default async function CuratePage() {
         </p>
       </header>
 
-      <CurateForm queueKeeps={queueKeeps} queueCount={queueCount} />
+      <CurateForm
+        queueKeeps={queueKeeps}
+        queueCount={queueCount}
+        savedStations={savedStations}
+      />
     </main>
   );
 }

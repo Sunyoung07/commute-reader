@@ -12,6 +12,7 @@ import {
   findSavedRoute,
   touchSavedRoute,
 } from "@/lib/db/queries/saved-routes";
+import { upsertSavedStation } from "@/lib/db/queries/saved-stations";
 import { fetchJinaReader } from "@/lib/fetchers/jina";
 import { fetchYouTubeTranscript } from "@/lib/fetchers/youtube";
 import { callCurationLLM, type CurationContent } from "@/lib/llm/claude";
@@ -172,6 +173,28 @@ export async function POST(request: Request) {
     // 사용한 즐겨찾기 경로 touch
     if (routeId) {
       await touchSavedRoute(routeId, user.id).catch(() => {});
+    }
+
+    // saved_stations 자동 upsert (v1.12) — chip UI 백엔드.
+    // 큐레이션 요청 body에 originCoord/destCoord 있으면 (있어야 정상 flow) 각각 누적.
+    // 실패해도 큐레이션 결과엔 영향 X (background, catch swallow).
+    const originCoord = (body as { originCoord?: { lat: number; lng: number; address: string } })?.originCoord;
+    const destCoord = (body as { destCoord?: { lat: number; lng: number; address: string } })?.destCoord;
+    if (originCoord?.address) {
+      upsertSavedStation({
+        user_id: user.id,
+        station_name: originCoord.address,
+        lat: originCoord.lat,
+        lng: originCoord.lng,
+      }).catch((err) => console.warn("[curate] saved_stations upsert origin 실패:", err));
+    }
+    if (destCoord?.address) {
+      upsertSavedStation({
+        user_id: user.id,
+        station_name: destCoord.address,
+        lat: destCoord.lat,
+        lng: destCoord.lng,
+      }).catch((err) => console.warn("[curate] saved_stations upsert destination 실패:", err));
     }
 
     return NextResponse.json(

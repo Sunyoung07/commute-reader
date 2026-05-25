@@ -127,10 +127,12 @@ export async function searchAddress(query: string): Promise<Coordinates> {
 
 /**
  * 키워드 검색 — 자동완성용. 지명·POI·주소 모두 잡음. 최대 limit개.
+ * categoryGroupCode: "SW8" 지정 시 지하철역만 (자주 사용 카테고리: BK9=은행, SW8=지하철역).
  */
 export async function searchPlaces(
   query: string,
-  limit = 10
+  limit = 10,
+  categoryGroupCode?: string,
 ): Promise<Coordinates[]> {
   const trimmed = query.trim();
   if (!trimmed) return [];
@@ -144,10 +146,16 @@ export async function searchPlaces(
   );
 
   try {
-    const res = await fetch(
-      `${KAKAO_KEYWORD_URL}?query=${encodeURIComponent(trimmed)}&size=${limit}`,
-      { signal: controller.signal, headers }
-    );
+    const url = new URL(KAKAO_KEYWORD_URL);
+    url.searchParams.set("query", trimmed);
+    url.searchParams.set("size", String(limit));
+    if (categoryGroupCode) {
+      url.searchParams.set("category_group_code", categoryGroupCode);
+    }
+    const res = await fetch(url.toString(), {
+      signal: controller.signal,
+      headers,
+    });
     if (!res.ok) {
       throw new AppError(
         "EXTERNAL_API_ERROR",

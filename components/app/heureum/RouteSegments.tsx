@@ -16,10 +16,12 @@ interface RouteSegmentsProps {
 export function RouteSegments({ segments, totalMinutes }: RouteSegmentsProps) {
   if (!segments || segments.length === 0) return null;
 
-  const transitCount = segments.filter(
-    (s) => s.kind === "subway" || s.kind === "bus",
-  ).length;
-  const transferCount = Math.max(0, transitCount - 1);
+  // v1.12: walk segment는 UI에 표시 X (첫·마지막·환승 도보는 인지 가치 낮음).
+  // totalMinutes·환승 수는 도보 시간 포함된 합산값 그대로.
+  const transitSegments = segments.filter((s) => s.kind !== "walk");
+  if (transitSegments.length === 0) return null;
+
+  const transferCount = Math.max(0, transitSegments.length - 1);
 
   return (
     <div className="space-y-2.5 rounded-2xl bg-surface-base px-4 py-3.5">
@@ -42,7 +44,7 @@ export function RouteSegments({ segments, totalMinutes }: RouteSegmentsProps) {
       </div>
 
       <ol className="space-y-1.5">
-        {segments.map((s, i) => (
+        {transitSegments.map((s, i) => (
           <SegmentRow key={i} segment={s} />
         ))}
       </ol>
