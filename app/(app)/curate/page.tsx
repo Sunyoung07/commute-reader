@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/db/supabase";
 import { countQueued, listQueuedKeeps } from "@/lib/db/queries/keeps";
 import { CurateForm } from "@/components/app/curate/CurateForm";
+import { MoodLabel } from "@/components/app/heureum/MoodLabel";
 
 export const metadata = {
   title: "비우러 가기 — 흐름",
@@ -27,6 +28,7 @@ export default async function CuratePage() {
   return (
     <main className="space-y-5">
       <header className="space-y-1">
+        <MoodLabel />
         <h1
           className="font-bold tracking-tight text-text-primary"
           style={{

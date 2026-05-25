@@ -12,6 +12,7 @@ import {
 import { KeepInput } from "@/components/app/keep/KeepInput";
 import { KeepList } from "@/components/app/keep/KeepList";
 import { KeepStatusCounter } from "@/components/app/keep/KeepStatusCounter";
+import { MoodLabel } from "@/components/app/heureum/MoodLabel";
 
 export const metadata = {
   title: "Keep — 흐름",
@@ -34,6 +35,7 @@ export default async function KeepPage() {
   return (
     <main className="space-y-5">
       <header className="space-y-1">
+        <MoodLabel />
         <h1
           className="font-bold tracking-tight text-text-primary"
           style={{
