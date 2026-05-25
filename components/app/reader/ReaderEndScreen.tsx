@@ -146,6 +146,17 @@ export function ReaderEndScreen({
         </div>
       )}
 
+      {/* 시안 §1099 — 큐에 남은 콘텐츠 다음 출퇴근 추천 (queueCountAfter > 0 시) */}
+      {queueCountAfter > 0 && (
+        <p className="text-center text-meta text-text-muted">
+          큐에 {queueCountAfter}개가 남아 있어요. 다음 출퇴근에{" "}
+          <span className="font-semibold text-accent-fg">
+            {Math.min(4, queueCountAfter)}개
+          </span>
+          정도 더?
+        </p>
+      )}
+
       {/* CTA */}
       <div className="flex gap-2">
         <button
