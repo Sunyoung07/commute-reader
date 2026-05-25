@@ -176,10 +176,29 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
           toast.error(json?.error?.message ?? "준비 실패");
           return;
         }
-        const { id, item_count, requested_count, failed_count } = json.data;
+        const { id, item_count, requested_count, failed_count, failed_urls } =
+          json.data;
         if (failed_count > 0) {
+          // 실패한 host 목록을 노출 — 사용자가 "어떤 게 호환 안 되는지" 즉시 인지
+          const failedHosts = Array.isArray(failed_urls)
+            ? Array.from(
+                new Set(
+                  failed_urls
+                    .map((u: string) => {
+                      try {
+                        return new URL(u).hostname.replace(/^www\./, "");
+                      } catch {
+                        return null;
+                      }
+                    })
+                    .filter((h): h is string => Boolean(h)),
+                ),
+              ).join(", ")
+            : "";
           toast.warning(
-            `${requested_count}개 중 ${failed_count}개는 본문 추출 실패로 제외됐어요. ${item_count}개로 진행합니다.`,
+            `${requested_count}개 중 ${failed_count}개 본문 추출 실패` +
+              (failedHosts ? ` (${failedHosts})` : "") +
+              `. ${item_count}개로 진행합니다.`,
           );
         } else {
           toast.success("준비 완료! 비우러 가요.");
