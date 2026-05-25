@@ -76,24 +76,71 @@ export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
   const queuePreview = queueKeeps.slice(0, count);
   const hasRoute = originCoord !== null && destCoord !== null;
 
-  // Effect 1: 좌표 둘 다 확정 시 시간 자동 산출 (client-side Haversine).
-  // deps에 lat/lng만 풀어 넣음 — 객체 reference 변경으로 인한 무한 루프 회피.
+  // Effect 1: 좌표 둘 다 확정 시 시간 자동 산출.
+  // ODsay 우선 (환승 포함 정확) → 실패 시 Haversine fallback.
+  // /api/routes/duration이 둘 다 처리 (server-side에서 ODsay → Haversine 분기).
+  // race condition 회피 위해 cancelled flag.
   // exhaustive-deps disable: 객체 자체를 deps에 넣으면 매 렌더 새 reference로 무한 재실행.
-  /* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
+  /* eslint-disable react-hooks/exhaustive-deps */
   useEffect(() => {
-    if (originCoord && destCoord) {
-      const km = haversineKm(originCoord, destCoord);
-      const min = estimateTransitMinutes(km);
-      setPresetMinutes(min);
-      setMinutes(min);
-    }
+    if (!originCoord || !destCoord) return;
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const res = await fetch("/api/routes/duration", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            origin: originCoord.address,
+            destination: destCoord.address,
+          }),
+        });
+        if (cancelled) return;
+        const json = await res.json();
+        if (!res.ok) {
+          // 서버 호출 실패 — client-side Haversine으로 최종 fallback
+          const km = haversineKm(originCoord, destCoord);
+          const min = estimateTransitMinutes(km);
+          setPresetMinutes(min);
+          setMinutes(min);
+          setRouteSource("haversine");
+          setRouteSegments(null);
+          return;
+        }
+        const {
+          duration_minutes,
+          source,
+          segments,
+        } = json.data;
+        setPresetMinutes(duration_minutes);
+        setMinutes(duration_minutes);
+        setRouteSource(source ?? null);
+        setRouteSegments(
+          Array.isArray(segments) && segments.length > 0 ? segments : null,
+        );
+      } catch {
+        if (cancelled) return;
+        // 네트워크 오류 — Haversine fallback
+        const km = haversineKm(originCoord, destCoord);
+        const min = estimateTransitMinutes(km);
+        setPresetMinutes(min);
+        setMinutes(min);
+        setRouteSource("haversine");
+        setRouteSegments(null);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [
     originCoord?.lat,
     originCoord?.lng,
     destCoord?.lat,
     destCoord?.lng,
   ]);
-  /* eslint-enable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
+  /* eslint-enable react-hooks/exhaustive-deps */
 
   // Effect 2: minutes / count / presetMinutes 변경 시 pulse 트리거.
   /* eslint-disable react-hooks/set-state-in-effect */
