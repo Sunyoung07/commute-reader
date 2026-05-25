@@ -4,10 +4,14 @@
 // Purpose: 시간 박스 X분 + 콘텐츠 N개 본문 → 압축률 분배 요약 N개
 // Inputs:  { contents: CurationContent[], time_box_minutes: number }
 // Output:  { items: CurationItemResult[] } — keep_id / url / title / summary_markdown / estimated_read_minutes / order_index
-// Version: 0.7 (2026-05-24) — v6→v7: per/card 묵독 7분 cap 도입 (wedge upper bound).
-//   v0.6의 단조 증가 wedge 가설 → v0.7 bell curve로 재정의. 콘텐츠 부족 시나리오에서 "사용자가 원문 읽지" 판단 회피.
-//   getCompressionGuide도 3구간(<3 / 3~5 / 5~7)으로 단순화 — 7분 cap 후 7~15·≥15 구간 도달 불가.
-// Last manual verification: 2026-05-24 (v6 시뮬레이션 + v7 cap 동작 추론)
+// Version: 0.8 (2026-05-25) — v7→v8: 각 구간에 markdown 출력 구조 안내 추가.
+//   reader 카드의 prose-heureum이 blockquote(좌측 tang bar)/ol li::marker(tang)/h3 강조를 자동 매핑하므로,
+//   prompt가 markdown 문법으로 구조화하면 즉시 시각화. 분량 anchor·CHARS_PER_MIN은 변경 없음.
+//   - <3분: flat (TL;DR 카드 불필요)
+//   - 3~5분: ### TL;DR + 핵심 3 (1./2./3.) + > 인용 1개
+//   - 5~7분: + ### 섹션 헤더로 흐름 분할
+// v0.7 (2026-05-24) — v6→v7: per/card 묵독 7분 cap 도입 (wedge upper bound). getCompressionGuide 3구간 단순화.
+// Last manual verification: 2026-05-24 (v6 시뮬레이션 + v7 cap 동작 추론). v0.8은 구조 안내만 추가라 별도 검증 없이 reader UI에서 즉시 확인 가능.
 // Known limits: 본문 8K tokens 초과 시 chunked 처리 필요 (V2). CLAUDE_MAX_TOKENS 16384는 v7 cap 후 max 5 cards × 5,250자 = 26,250자에 충분.
 
 import { MAX_MIN_PER_CARD } from "@/lib/constants";
@@ -40,13 +44,13 @@ JSON 한 개. schema는 user message에 명시됩니다. JSON 외 다른 설명�
 /**
  * 동적 압축 가이드 anchor 함수 — wedge의 기술적 코어.
  * "시간이 콘텐츠 깊이를 결정한다" mental model을 user prompt에 한 줄로 주입.
- * v0.7: per/card 7분 cap 도입으로 3구간 단순화. wedge sweet spot 안에서 세밀 변별.
+ * v0.8: 각 구간에 markdown 출력 구조 안내 추가 — reader prose-heureum이 자동 시각화.
  *
- * - <3분/콘텐츠: 핵심 1~2문단 (약 900~1,900자)
- * - 3~5분/콘텐츠: 챕터별 핵심 + 인용 1개 (약 2,200~3,750자)
- * - 5~7분/콘텐츠: 챕터별 + 인용 1~2개 + 결론 (약 3,750~5,250자)
+ * - <3분/콘텐츠: flat markdown (약 900~1,900자)
+ * - 3~5분/콘텐츠: ### TL;DR + 핵심 3 + 인용 1 (약 2,200~3,750자)
+ * - 5~7분/콘텐츠: + ### 섹션 헤더로 흐름 분할 (약 3,750~5,250자)
  *
- * 7분 이상 구간은 buildUserPrompt의 cap으로 도달 불가 — 코드 단순화.
+ * 7분 이상 구간은 buildUserPrompt의 cap으로 도달 불가.
  */
 export function getCompressionGuide(
   timeBoxMin: number,
@@ -57,12 +61,21 @@ export function getCompressionGuide(
     MAX_MIN_PER_CARD
   );
   if (minPerContent < 3) {
-    return "**약 900~1,900자 분량**. 핵심 결론 1~2문단 + 가장 중요한 근거 1~2개. 군더더기 0.";
+    return (
+      "**약 900~1,900자 분량**. 핵심 결론 1~2문단 + 가장 중요한 근거 1~2개. 군더더기 0.\n" +
+      "구조: flat markdown. 짧은 단락 2~3개. TL;DR 카드 불필요."
+    );
   }
   if (minPerContent < 5) {
-    return "**약 2,200~3,750자 분량**. 핵심 + 챕터별 주요 포인트 1~2문단. 가장 인상적인 인용 1개.";
+    return (
+      "**약 2,200~3,750자 분량**. 핵심 + 챕터별 주요 포인트 1~2문단. 가장 인상적인 인용 1개.\n" +
+      "구조: 다음 markdown 문법으로 출력 — `### TL;DR` (핵심 한 줄) + ordered list 3개 (`1. **핵심 라벨**: 부연` 형식) + `> \"가장 인상적인 한 문장\"` blockquote 인용."
+    );
   }
-  return "**약 3,750~5,250자 분량**. 챕터별 핵심 + 인용 1~2개 + 결론. 본문 흐름을 따라가세요. (per/card 7분 cap)";
+  return (
+    "**약 3,750~5,250자 분량**. 챕터별 핵심 + 인용 1~2개 + 결론. 본문 흐름을 따라가세요. (per/card 7분 cap)\n" +
+    "구조: `### TL;DR` + ordered list 3~5개 (`1. **핵심 라벨**: 부연`) + `### 섹션 헤더` 1~2개로 흐름 분할 + `> 인용` 1~2개. 모든 구조는 markdown 문법 그대로."
+  );
 }
 
 export function buildUserPrompt(input: {
