@@ -4,8 +4,7 @@
 
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/db/supabase";
-import { countQueued } from "@/lib/db/queries/keeps";
-import { listSavedRoutes } from "@/lib/db/queries/saved-routes";
+import { countQueued, listQueuedKeeps } from "@/lib/db/queries/keeps";
 import { CurateForm } from "@/components/app/curate/CurateForm";
 
 export const metadata = {
@@ -19,9 +18,10 @@ export default async function CuratePage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/signin");
 
-  const [queueCount, savedRoutes] = await Promise.all([
+  // 즐겨찾기 경로는 V1 UI 배제 (Anchor §10.1). saved_routes 백엔드는 보존.
+  const [queueCount, queueKeeps] = await Promise.all([
     countQueued(user.id),
-    listSavedRoutes(user.id),
+    listQueuedKeeps(user.id),
   ]);
 
   return (
@@ -42,7 +42,7 @@ export default async function CuratePage() {
         </p>
       </header>
 
-      <CurateForm savedRoutes={savedRoutes} queueCount={queueCount} />
+      <CurateForm queueKeeps={queueKeeps} queueCount={queueCount} />
     </main>
   );
 }

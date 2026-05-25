@@ -6,6 +6,12 @@ import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import { Track } from "@/components/app/heureum/Track";
 import { SourceDot } from "@/components/app/heureum/SourceDot";
+import { AutoTimePill } from "@/components/app/heureum/AutoTimePill";
+import { CarriageRow } from "@/components/app/heureum/CarriageRow";
+import {
+  tierFromTime,
+  compressionFromTime,
+} from "@/lib/utils/tier-from-time";
 
 export const metadata: Metadata = {
   title: "Heureum Design System",
@@ -456,16 +462,107 @@ export default function StylesPage() {
         </div>
       </Section>
 
-      {/* SECTION: Next */}
+      {/* SECTION: AutoTimePill */}
       <Section
         number="12"
-        title="Coming Next (Step 3+)"
+        title="AutoTimePill — 자동 시간 pill"
+        sub="components/app/heureum/AutoTimePill.tsx · 검정 pill · 부모 key={minutes} 변경 시 heureumResultPulse 재트리거."
+      >
+        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-divider bg-surface-card p-5">
+          {[15, 25, 35, 55].map((m) => (
+            <div key={m} className="flex flex-col items-center gap-2">
+              <AutoTimePill minutes={m} />
+              <span className="text-caption font-mono text-text-muted">
+                minutes={m}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* SECTION: CarriageRow */}
+      <Section
+        number="13"
+        title="CarriageRow — 큐 미리보기 카드"
+        sub="components/app/heureum/CarriageRow.tsx · compression에 따라 막대 1~4개 · width 점차 축소."
+      >
+        <div className="space-y-3 rounded-xl border border-divider bg-surface-card p-5">
+          {[0.2, 0.45, 0.65, 0.85].map((c) => (
+            <div key={c} className="space-y-1.5">
+              <span className="block text-caption font-mono text-text-muted">
+                compression={c.toFixed(2)} · bars={c > 0.7 ? 1 : c > 0.5 ? 2 : c > 0.3 ? 3 : 4}
+              </span>
+              <CarriageRow
+                url="https://brunch.co.kr/@brunch/1"
+                title="제품 전략 미팅 노트"
+                meta="글 · brunch.co.kr"
+                compression={c}
+              />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* SECTION: Tier from Time */}
+      <Section
+        number="14"
+        title="Tier from Time"
+        sub="lib/utils/tier-from-time.ts · perCardSec → {label, blurb} + compression%. ResultIndicator에 사용."
+      >
+        <div className="overflow-hidden rounded-xl border border-divider bg-surface-card">
+          <table className="w-full text-meta">
+            <thead className="bg-surface-soft text-left">
+              <tr>
+                <th className="px-3 py-2 font-semibold">perCardSec</th>
+                <th className="px-3 py-2 font-semibold">Tier label</th>
+                <th className="px-3 py-2 font-semibold">Blurb</th>
+                <th className="px-3 py-2 text-right font-semibold">
+                  Compression%
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {[540, 360, 240, 120, 60].map((sec) => {
+                const tier = tierFromTime(sec);
+                const pct = Math.round(compressionFromTime(sec) * 100);
+                return (
+                  <tr key={sec} className="border-t border-divider">
+                    <td
+                      className="px-3 py-2 font-mono text-text-muted"
+                      style={{ fontVariantNumeric: "tabular-nums" }}
+                    >
+                      {sec}s ({(sec / 60).toFixed(1)}분)
+                    </td>
+                    <td className="px-3 py-2">
+                      <span className="inline-flex rounded-full bg-accent-bg-soft px-2.5 py-0.5 text-caption font-bold text-accent-fg">
+                        {tier.label}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-text-secondary">
+                      {tier.blurb}
+                    </td>
+                    <td
+                      className="px-3 py-2 text-right font-bold text-accent-fg"
+                      style={{ fontVariantNumeric: "tabular-nums" }}
+                    >
+                      {pct}%
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
+      {/* SECTION: Next */}
+      <Section
+        number="15"
+        title="Coming Next"
         sub="다음 작업에서 이 페이지에 추가될 컴포넌트."
       >
         <ul className="space-y-1.5 rounded-xl border border-divider bg-surface-card p-5 text-body text-text-secondary">
-          <li>• CarriageRow (큐 카드 + 압축률 바) — Step 2~3</li>
-          <li>• TL;DR / 핵심 ①②③ / 인용 박스 (리딩 — markdown prose) — Step 3a</li>
-          <li>• 큐 변화 박스 (완료 — 12→9 흔적) — Step 3b</li>
+          <li>• TL;DR / 핵심 ①②③ / 인용 박스 (리딩 — markdown prose 자동 적용) — Task #10 (prompt 가이드 분기)</li>
         </ul>
       </Section>
 

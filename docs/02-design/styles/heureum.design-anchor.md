@@ -210,22 +210,25 @@ font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-se
 ## 10. 화면별 적용 가이드
 
 ### 10.1 세션 설정 (`/curate`)
-- **현재**: CurateForm (즐겨찾기 리스트 + 자유 입력 + 시간/갯수 슬라이더)
-- **차용** (V1 적용):
+- **현재**: CurateForm Option B 재설계 완료 — 자유 입력 + 자동 시간 pill + ± 카운터 + 결과 인디케이터 + CarriageRow 미리보기
+- **V1 적용** (v1.3·v1.5 누적):
   - ✅ 상단 헤드라인 "오늘, **얼마나** 비워볼까요?" (tang 강조)
-  - ✅ Slider 톤 — track(line) / indicator(tang) / thumb(tang dot + paper border + soft glow)
-  - ✅ 직접 입력·슬라이더 섹션을 paper 카드 패널로 묶음
-  - ✅ section heading 톤 통일 (text-caption uppercase tang)
+  - ✅ 직접 입력·카운트 섹션을 paper 카드 패널로 묶음
+  - ✅ section heading 톤 (text-caption uppercase tang)
   - ✅ 숫자 라벨 강조 (tabular-nums + ink/tang)
   - ✅ 박스 활용도 경고 alert Heureum 톤 (raw amber → tang-soft)
-  - ✅ CTA "비우러 가기 →" shadow-strong
-- **V2 / 3c 보류**:
-  - 🟡 preset 칩 (saved_routes 1탭) — 시안의 출근길/퇴근길 1탭 진입
-  - 🟡 자동 시간 pill (검정 배경 + 흰 글씨 "약 35분")
-  - 🟡 시스템 추천 카운터 뱃지
-  - 🟡 결과 인디케이터 (검정 카드 + tier 라벨 + 압축률 + 실시간 dot)
-  - 🟡 큐 미리보기 (CarriageRow + 압축률 바)
-  - 결정 보류: 진화 (preset 칩만 추가) vs 재설계
+  - ✅ CTA "비우러 가기 →" shadow-strong + "약 N분 · M개" 보조
+  - ✅ **AutoTimePill** — 좌표 확정 시 검정 pill "약 N분" + Subway-line 비주얼 (좌측 출발 dot ─ pill ─ 우측 도착 dot) + "수정 →" ±5분 inline panel
+  - ✅ **시스템 추천 ± 카운터** — `recommendedCount = round(minutes/9)`, 사용자 ± 누르면 "추천 N개" 뱃지로 토글 (sticky), preset 변경 시 reset
+  - ✅ **결과 인디케이터** — ink 카드 (shadow-strong) + tang chip(tier) + 압축률 % + tang dot(heureumPulse) "실시간" + heureumResultPulse
+  - ✅ **CarriageRow 큐 미리보기** — 오래된 N개 자동, compression에 따라 막대 1~4개·width 축소 ("시간이 콘텐츠를 짓누른다" 메타포)
+  - ✅ Slider 제거 → ± 버튼으로 대체 (a11y aria-label 보강)
+  - ✅ `lib/utils/tier-from-time.ts` 신규 — tierFromTime / compressionFromTime (CurateForm·CarriageRow·ResultIndicator 단일 진실원)
+- **V2 / 보류**:
+  - 🟡 **즐겨찾기 UI 배제** (V1 결정 2026-05-25 — 사용자 결정: 신중한 디자인 후 V2 노출) — preset 칩·저장·삭제 미노출. `saved_routes` 테이블·서버 액션·쿼리는 코드에 보존.
+  - 🔴 V2: preset 칩 (시안의 핵심 메커니즘 — 출근길/퇴근길 1탭)
+  - 🔴 V2: 무드 자동 전환 (출근/퇴근/주말 컨텍스트)
+  - 🔴 V2: 카카오맵 신뢰 뱃지 (yellow chip)
 
 ### 10.2 리딩 (`/reader/[id]`)
 - **현재**: 모든 카드 세로 스크롤 + react-markdown + prose CSS + Track 진행도
@@ -292,9 +295,10 @@ font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-se
 - ✅ Keep 추가 시 title fetch (OpenGraph + YouTube oEmbed) — 시안의 진짜 콘텐츠 제목 표시 재현
 - ✅ /keep 페이지 시안 톤 (헤드라인 동적, KeepList SourceDot, 카드 톤, Counter 평시 숨김)
 - ✅ /curate Slider tang + 카드화 + heading·숫자 톤 + CTA shadow + alert Heureum
+- ✅ /curate **Step 3c Option B** (즐겨찾기 UI 제외) — AutoTimePill + ± 카운터 + 결과 인디케이터 + CarriageRow
 - ✅ /signin·signup (auth) layout 브랜드 + heading + 친근 카피 + raw 색 제거 + 링크 tang
 - 🟡 Reader markdown 구조 분기 (prompt 가이드) — Task #10 보류 (module-8 충돌 회피)
-- 🟡 세션 설정 preset 칩 (3c 결정 보류)
+- 🟡 preset 칩 (즐겨찾기 UI) — V2 (사용자 결정 — 신중한 디자인 후)
 
 ### V2 (skip)
 - ❌ Multi-palette (citrus/coral/vivid)
@@ -421,3 +425,4 @@ Layer 7. Style guide page   — /styles       (살아있는 카탈로그)
 | 2026-05-25 | v1.2 — 갭 검토 후 명확화: §5.1 `--muted` → `--muted-foreground` 정정, §10.2 Reader 압축 strip / "다음 정거장 →" CTA를 V2로 이동, §10.3 /keep 시안 톤 V1 적용 완료 표시, §11 V1 진행 상황 갱신. |
 | 2026-05-25 | v1.3 — /curate 갭 6개 해결: Slider 컴포넌트 Heureum 톤(track=line/indicator=tang/thumb=tang dot+glow), 박스 활용도 경고 alert raw amber → tang-soft, 입력·슬라이더 섹션 paper 카드화, section heading text-caption tang, 숫자 라벨 tabular-nums + ink/tang, CTA shadow-strong. §10.1 V1 적용 완료 표시. 3c 보류 항목은 preset 칩·자동시간 pill·결과 인디케이터·CarriageRow로 명확히. |
 | 2026-05-25 | v1.4 — §10.5 신규 (auth 화면 — /signin·signup). (auth) layout 신규 + heading 토큰화 + raw text-red-500 → var(--destructive) (anti-pattern 해결) + 친근 카피 + 링크 tang + CTA shadow. §11 V1에 /curate·/signin·signup 적용 추가. |
+| 2026-05-25 | v1.5 — /curate Step 3c Option B 완료 (즐겨찾기 UI 배제 결정 반영). 신규 3 파일: lib/utils/tier-from-time.ts, components/app/heureum/AutoTimePill.tsx, components/app/heureum/CarriageRow.tsx. CurateForm 전면 재작성 — Slider 제거 + AutoTimePill + ± 카운터 + 결과 인디케이터 + CarriageRow 큐 미리보기. /styles에 §12·13·14 신규 섹션 추가. saved_routes는 백엔드 코드 보존, UI 호출만 제거. §10.1 V1 완료 표시, §11 갱신. |

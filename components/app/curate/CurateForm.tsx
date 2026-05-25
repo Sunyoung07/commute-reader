@@ -1,91 +1,118 @@
 "use client";
 
-// 큐레이션 폼 — 즐겨찾기 or 직접 입력 → 시간 산출 → 시간/갯수 슬라이더 → 큐레이션 시작.
+// 큐레이션 폼 (Heureum Option B 재설계).
+// 즐겨찾기 UI는 V1 배제 (saved_routes 백엔드는 보존). 자유 입력 → 자동 시간 pill → ± 카운터 → 결과 인디케이터 → 큐 미리보기.
 // Plan SC: FR-03, FR-04, FR-05.
+// Anchor §10.1 V1 Option B.
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
-import type { SavedRouteRow } from "@/lib/db/types";
+import type { KeepRow } from "@/lib/db/types";
 import {
   CURATION_MAX_CONTENT_COUNT,
-  CURATION_MAX_TIME_BOX,
-  CURATION_MIN_CONTENT_COUNT,
-  CURATION_MIN_TIME_BOX,
   MAX_MIN_PER_CARD,
 } from "@/lib/constants";
 import { estimateTransitMinutes, haversineKm } from "@/lib/utils/distance";
 import {
-  saveRouteAction,
-  deleteSavedRouteAction,
-} from "@/app/(app)/curate/actions";
-import { MiniMap } from "@/components/app/curate/MiniMap";
+  tierFromTime,
+  compressionFromTime,
+} from "@/lib/utils/tier-from-time";
+import { getHostname } from "@/lib/utils/url";
 import { AddressAutocomplete } from "@/components/app/curate/AddressAutocomplete";
+import { AutoTimePill } from "@/components/app/heureum/AutoTimePill";
+import { CarriageRow } from "@/components/app/heureum/CarriageRow";
+import { Track } from "@/components/app/heureum/Track";
 
 interface CurateFormProps {
-  savedRoutes: SavedRouteRow[];
+  queueKeeps: KeepRow[];
   queueCount: number;
 }
 
 type Coord = { lat: number; lng: number; address: string };
 
-export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
+const DEFAULT_MINUTES = 25;
+
+export function CurateForm({ queueKeeps, queueCount }: CurateFormProps) {
   const router = useRouter();
+
+  // State
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
   const [originCoord, setOriginCoord] = useState<Coord | null>(null);
   const [destCoord, setDestCoord] = useState<Coord | null>(null);
-  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
-  const [routeLabel, setRouteLabel] = useState("");
-  const [duration, setDuration] = useState<number | null>(null);
-  const [timeBox, setTimeBox] = useState(25);
+  const [presetMinutes, setPresetMinutes] = useState<number | null>(null);
+  const [minutes, setMinutes] = useState<number>(DEFAULT_MINUTES);
+  const [userTouchedCount, setUserTouchedCount] = useState(false);
   const [count, setCount] = useState(
-    Math.min(3, Math.max(1, queueCount))
+    Math.min(3, Math.max(1, queueCount)),
   );
+  const [showTimeEdit, setShowTimeEdit] = useState(false);
+  const [pulse, setPulse] = useState(0);
   const [isCalculating, startCalc] = useTransition();
   const [isCurating, startCurate] = useTransition();
-  const [isSavingRoute, startSaveRoute] = useTransition();
 
+  // 파생값
   const maxCount = Math.min(CURATION_MAX_CONTENT_COUNT, Math.max(1, queueCount));
+  const recommendedCount = Math.min(
+    maxCount,
+    Math.max(1, Math.round(minutes / 9)),
+  );
+  const isCountModified = count !== recommendedCount;
+  const perCardSec = (minutes * 60) / Math.max(1, count);
+  const perCardMin = perCardSec / 60;
+  const tier = tierFromTime(perCardSec);
+  const compression = compressionFromTime(perCardSec);
+  const queuePreview = queueKeeps.slice(0, count);
+  const hasRoute = originCoord !== null && destCoord !== null;
 
-  // 두 좌표 다 있으면 자동으로 시간 산출 (client-side Haversine).
-  /* eslint-disable react-hooks/set-state-in-effect */
+  // Effect 1: 좌표 둘 다 확정 시 시간 자동 산출 (client-side Haversine).
+  // deps에 lat/lng만 풀어 넣음 — 객체 reference 변경으로 인한 무한 루프 회피.
+  // exhaustive-deps disable: 객체 자체를 deps에 넣으면 매 렌더 새 reference로 무한 재실행.
+  /* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
   useEffect(() => {
     if (originCoord && destCoord) {
       const km = haversineKm(originCoord, destCoord);
       const min = estimateTransitMinutes(km);
-      setDuration(min);
-      setTimeBox(min);
+      setPresetMinutes(min);
+      setMinutes(min);
     }
-  }, [originCoord, destCoord]);
+  }, [
+    originCoord?.lat,
+    originCoord?.lng,
+    destCoord?.lat,
+    destCoord?.lng,
+  ]);
+  /* eslint-enable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
+
+  // Effect 2: minutes / count / presetMinutes 변경 시 pulse 트리거.
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    setPulse((p) => p + 1);
+  }, [minutes, count, presetMinutes]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  const selectSavedRoute = (route: SavedRouteRow) => {
-    setSelectedRouteId(route.id);
-    setOrigin(route.origin_address);
-    setDestination(route.destination_address);
-    setOriginCoord({
-      lat: route.origin_lat,
-      lng: route.origin_lng,
-      address: route.origin_address,
-    });
-    setDestCoord({
-      lat: route.destination_lat,
-      lng: route.destination_lng,
-      address: route.destination_address,
-    });
-    // 거리 추정 위해 calculateRoute는 안 함 — 사용자가 다시 누르거나 자동 계산
-    calculateRoute(route.origin_address, route.destination_address);
-  };
+  // Effect 3: presetMinutes 변경 시 userTouched 리셋 + recommendedCount 자동 추종 (sticky 해제 전까지).
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (presetMinutes !== null) {
+      setUserTouchedCount(false);
+    }
+  }, [presetMinutes]);
 
-  const calculateRoute = (originVal?: string, destVal?: string) => {
-    const o = (originVal ?? origin).trim();
-    const d = (destVal ?? destination).trim();
+  useEffect(() => {
+    if (!userTouchedCount) {
+      setCount(recommendedCount);
+    }
+  }, [recommendedCount, userTouchedCount]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  // Handlers
+  const calculateRoute = () => {
+    const o = origin.trim();
+    const d = destination.trim();
     if (!o || !d) {
       toast.error("출발지와 도착지를 모두 입력하세요.");
       return;
@@ -105,8 +132,8 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
         const { duration_minutes, origin: oc, destination: dc } = json.data;
         setOriginCoord(oc);
         setDestCoord(dc);
-        setDuration(duration_minutes);
-        setTimeBox(duration_minutes);
+        setPresetMinutes(duration_minutes);
+        setMinutes(duration_minutes);
       } catch (err) {
         console.error(err);
         toast.error("네트워크 오류");
@@ -114,40 +141,17 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
     });
   };
 
-  const saveCurrentRoute = () => {
-    if (!originCoord || !destCoord) {
-      toast.error("먼저 경로 시간을 산출하세요.");
-      return;
-    }
-    startSaveRoute(async () => {
-      const result = await saveRouteAction({
-        label: routeLabel.trim() || null,
-        origin_address: originCoord.address,
-        origin_lat: originCoord.lat,
-        origin_lng: originCoord.lng,
-        destination_address: destCoord.address,
-        destination_lat: destCoord.lat,
-        destination_lng: destCoord.lng,
-      });
-      if (result.ok) {
-        toast.success("즐겨찾기에 저장했어요.");
-        setRouteLabel("");
-      } else {
-        toast.error(result.error);
-      }
-    });
+  const adjustMinutes = (delta: number) => {
+    setMinutes((m) => Math.max(5, Math.min(120, m + delta)));
   };
 
-  const deleteRoute = (id: string) => {
-    startSaveRoute(async () => {
-      const result = await deleteSavedRouteAction(id);
-      if (result.ok) {
-        toast.success("삭제했어요.");
-        if (selectedRouteId === id) setSelectedRouteId(null);
-      } else {
-        toast.error(result.error);
-      }
-    });
+  const resetMinutes = () => {
+    if (presetMinutes !== null) setMinutes(presetMinutes);
+  };
+
+  const adjustCount = (delta: number) => {
+    setUserTouchedCount(true);
+    setCount((c) => Math.max(1, Math.min(maxCount, c + delta)));
   };
 
   const startCuration = () => {
@@ -155,17 +159,16 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
       toast.error("큐가 비어있어요. 먼저 키핑해주세요.");
       return;
     }
-    const mode: "route" | "manual" = selectedRouteId ? "route" : "manual";
     startCurate(async () => {
       try {
         const res = await fetch("/api/curate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            time_box_minutes: timeBox,
+            time_box_minutes: minutes,
             content_count: count,
-            mode,
-            route_id: selectedRouteId,
+            mode: "manual",
+            route_id: null,
           }),
         });
         const json = await res.json();
@@ -176,7 +179,7 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
         const { id, item_count, requested_count, failed_count } = json.data;
         if (failed_count > 0) {
           toast.warning(
-            `${requested_count}개 중 ${failed_count}개는 본문 추출 실패로 제외됐어요. ${item_count}개로 진행합니다.`
+            `${requested_count}개 중 ${failed_count}개는 본문 추출 실패로 제외됐어요. ${item_count}개로 진행합니다.`,
           );
         } else {
           toast.success("준비 완료! 비우러 가요.");
@@ -189,226 +192,343 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
     });
   };
 
-  return (
-    <div className="space-y-6">
-      {/* 즐겨찾기 경로 */}
-      {savedRoutes.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
-            즐겨찾기 경로
-          </h2>
-          <ul className="space-y-1.5">
-            {savedRoutes.map((r) => (
-              <li
-                key={r.id}
-                className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm ${
-                  selectedRouteId === r.id ? "border-foreground bg-muted" : ""
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => selectSavedRoute(r)}
-                  className="min-w-0 flex-1 text-left"
-                >
-                  <p className="truncate font-medium">
-                    {r.label ?? "이름 없음"}
-                  </p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {r.origin_address} → {r.destination_address}
-                  </p>
-                </button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => deleteRoute(r.id)}
-                  disabled={isSavingRoute}
-                  className="h-7 w-7 shrink-0 text-muted-foreground"
-                  aria-label="경로 삭제"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+  const minutesEdited = presetMinutes !== null && minutes !== presetMinutes;
 
-      {/* 직접 입력 */}
+  return (
+    <div className="space-y-4">
+      {/* 1) ROUTE PANEL */}
       <section className="space-y-3 rounded-2xl border border-divider bg-surface-card px-4 py-4">
         <h2 className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
-          {savedRoutes.length > 0 ? "또는 직접 입력" : "어디로 가요?"}
+          어디로 가요?
         </h2>
+
         <div className="space-y-2">
           <div className="space-y-1.5">
-            <Label htmlFor="origin">출발지</Label>
+            <Label
+              htmlFor="origin"
+              className="text-meta font-semibold text-text-secondary"
+            >
+              출발지
+            </Label>
             <AddressAutocomplete
               id="origin"
               value={origin}
               onChange={(val) => {
                 setOrigin(val);
-                setSelectedRouteId(null);
                 setOriginCoord(null);
-                setDuration(null);
+                setPresetMinutes(null);
               }}
               onSelect={(place) => {
                 setOrigin(place.address);
-                setSelectedRouteId(null);
                 setOriginCoord({
                   lat: place.lat,
                   lng: place.lng,
                   address: place.address,
                 });
               }}
-              placeholder="예: 강남역, 서울 강남구 테헤란로 1"
+              placeholder="예: 신촌역, 서울 서대문구 신촌로"
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="destination">도착지</Label>
+            <Label
+              htmlFor="destination"
+              className="text-meta font-semibold text-text-secondary"
+            >
+              도착지
+            </Label>
             <AddressAutocomplete
               id="destination"
               value={destination}
               onChange={(val) => {
                 setDestination(val);
-                setSelectedRouteId(null);
                 setDestCoord(null);
-                setDuration(null);
+                setPresetMinutes(null);
               }}
               onSelect={(place) => {
                 setDestination(place.address);
-                setSelectedRouteId(null);
                 setDestCoord({
                   lat: place.lat,
                   lng: place.lng,
                   address: place.address,
                 });
               }}
-              placeholder="예: 종로3가역, 서울 종로구 종로 1"
+              placeholder="예: 강남역, 서울 강남구 테헤란로"
             />
           </div>
-          {!originCoord || !destCoord ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => calculateRoute()}
-              disabled={
-                isCalculating || !origin.trim() || !destination.trim()
-              }
-              className="w-full"
-            >
-              {isCalculating ? "산출 중..." : "이동시간 산출"}
-            </Button>
-          ) : null}
         </div>
 
-        {duration !== null && originCoord && destCoord && (
+        {/* 좌표 미확정 시 산출 버튼 */}
+        {!hasRoute ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={calculateRoute}
+            disabled={
+              isCalculating || !origin.trim() || !destination.trim()
+            }
+            className="w-full"
+          >
+            {isCalculating ? "산출 중..." : "이동시간 산출 →"}
+          </Button>
+        ) : (
+          /* 좌표 확정 시 Subway-line 비주얼 */
           <div className="space-y-2">
-            <MiniMap origin={originCoord} destination={destCoord} />
-            <div className="rounded-md border bg-muted/30 px-3 py-2 text-sm">
-              <p>
-                예상 이동시간:{" "}
-                <span className="font-semibold">{duration}분</span>
-                <span className="ml-2 text-xs text-muted-foreground">
-                  ({originCoord.address} → {destCoord.address})
+            <div className="relative flex items-center justify-between gap-2 py-2">
+              {/* 출발 dot + label */}
+              <div className="flex shrink-0 items-center gap-2">
+                <span
+                  className="h-3 w-3 rounded-full"
+                  style={{
+                    background: "var(--tang)",
+                    border: "2px solid var(--paper)",
+                    boxShadow: "0 0 0 2px var(--tang)",
+                  }}
+                  aria-hidden
+                />
+                <span
+                  className="max-w-[80px] truncate text-meta font-semibold text-text-primary"
+                  title={originCoord!.address}
+                >
+                  {originCoord!.address.split(/\s+/)[0]}
                 </span>
-              </p>
-              {!selectedRouteId && (
-                <div className="mt-2 flex gap-2">
-                  <Input
-                    value={routeLabel}
-                    onChange={(e) => setRouteLabel(e.target.value)}
-                    placeholder='이름 (예: "출근")'
-                    className="h-8 text-xs"
-                  />
+              </div>
+
+              {/* 가운데 tang line + AutoTimePill */}
+              <div className="relative flex flex-1 items-center">
+                <div
+                  className="absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2"
+                  style={{ background: "var(--tang)" }}
+                  aria-hidden
+                />
+                <div className="relative z-10 mx-auto">
+                  <AutoTimePill key={`pill-${minutes}`} minutes={minutes} />
+                </div>
+              </div>
+
+              {/* 도착 dot + label */}
+              <div className="flex shrink-0 items-center gap-2">
+                <span
+                  className="max-w-[80px] truncate text-meta font-semibold text-text-primary"
+                  title={destCoord!.address}
+                >
+                  {destCoord!.address.split(/\s+/)[0]}
+                </span>
+                <span
+                  className="h-3 w-3 rounded-full"
+                  style={{
+                    background: "var(--tang)",
+                    border: "2px solid var(--paper)",
+                    boxShadow: "0 0 0 2px var(--tang)",
+                  }}
+                  aria-hidden
+                />
+              </div>
+            </div>
+
+            {/* sub-info + 수정 토글 */}
+            <div className="flex items-center justify-between">
+              <span className="text-meta text-text-muted">
+                {minutesEdited ? (
+                  <span className="font-semibold text-accent-fg">
+                    수정됨
+                  </span>
+                ) : (
+                  "예상 이동시간"
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowTimeEdit((s) => !s)}
+                className="text-meta font-semibold text-text-muted hover:text-accent-fg"
+              >
+                {showTimeEdit ? "닫기" : "수정 →"}
+              </button>
+            </div>
+
+            {showTimeEdit && (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-divider bg-surface-base px-3 py-2">
+                <span className="text-meta text-text-secondary">
+                  시간 직접 조정
+                </span>
+                <div className="flex items-center gap-2">
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    onClick={saveCurrentRoute}
-                    disabled={isSavingRoute}
+                    onClick={() => adjustMinutes(-5)}
+                    aria-label="시간 5분 줄이기"
+                    className="h-7 px-2"
                   >
-                    <Star className="mr-1 h-3.5 w-3.5" />
-                    즐겨찾기
+                    −5
                   </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => adjustMinutes(5)}
+                    aria-label="시간 5분 늘리기"
+                    className="h-7 px-2"
+                  >
+                    +5
+                  </Button>
+                  {minutesEdited && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={resetMinutes}
+                      aria-label="원래 시간으로 복귀"
+                      className="h-7 px-2 text-accent-fg"
+                    >
+                      ↺
+                    </Button>
+                  )}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
       </section>
 
-      {/* 시간 박스 + 콘텐츠 갯수 슬라이더 */}
-      <section className="space-y-5 rounded-2xl border border-divider bg-surface-card px-4 py-4">
+      {/* 2) COUNT PANEL */}
+      <section className="space-y-3 rounded-2xl border border-divider bg-surface-card px-4 py-4">
         <h2 className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
           얼마나 비울까요
         </h2>
 
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="timebox" className="text-meta font-semibold text-text-secondary">
-              시간
-            </Label>
-            <span
-              className="text-body font-bold text-text-primary"
-              style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.3px" }}
-            >
-              {timeBox}
-              <span className="ml-0.5 text-meta font-medium text-text-muted">분</span>
-            </span>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-baseline gap-1.5">
+              <span
+                key={`count-${count}`}
+                className="font-bold text-text-primary"
+                style={{
+                  fontSize: "1.75rem",
+                  fontVariantNumeric: "tabular-nums",
+                  letterSpacing: "-0.8px",
+                  lineHeight: 1,
+                  animation: "heureumResultPulse 0.35s ease-out",
+                }}
+              >
+                {count}
+              </span>
+              <span className="text-meta font-medium text-text-secondary">
+                개
+              </span>
+              <span
+                className={`ml-1 inline-flex items-center rounded-full px-2 py-0.5 text-caption font-bold uppercase tracking-[0.4px] ${
+                  isCountModified
+                    ? "border border-divider text-text-muted"
+                    : "bg-accent-bg-soft text-accent-fg"
+                }`}
+              >
+                {isCountModified
+                  ? `추천 ${recommendedCount}개`
+                  : "시스템 추천"}
+              </span>
+            </div>
           </div>
-          <Slider
-            id="timebox"
-            value={[timeBox]}
-            onValueChange={(v) =>
-              setTimeBox(Array.isArray(v) ? v[0] : v)
-            }
-            min={CURATION_MIN_TIME_BOX}
-            max={CURATION_MAX_TIME_BOX}
-            step={1}
-          />
+          <div className="flex shrink-0 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => adjustCount(-1)}
+              disabled={count <= 1}
+              aria-label="콘텐츠 갯수 줄이기"
+              className="h-9 w-9"
+            >
+              −
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => adjustCount(1)}
+              disabled={count >= maxCount}
+              aria-label="콘텐츠 갯수 늘리기"
+              className="h-9 w-9"
+            >
+              +
+            </Button>
+          </div>
         </div>
 
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="count" className="text-meta font-semibold text-text-secondary">
-              콘텐츠
-            </Label>
-            <span
-              className="text-body font-bold text-text-primary"
-              style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.3px" }}
-            >
-              {count}
-              <span className="ml-0.5 text-meta font-medium text-text-muted">
-                / {queueCount}개
-              </span>
-            </span>
-          </div>
-          <Slider
-            id="count"
-            value={[count]}
-            onValueChange={(v) => setCount(Array.isArray(v) ? v[0] : v)}
-            min={CURATION_MIN_CONTENT_COUNT}
-            max={maxCount}
-            step={1}
-            disabled={maxCount <= 1}
-          />
-          <p className="text-meta text-text-muted">
-            오래된 것부터 자동 선택해요.
-          </p>
-        </div>
+        <Track items={Math.max(1, count)} current={-1} height={10} />
+
+        <p className="text-meta text-text-muted">
+          오래된 것부터 자동 선택해요. (큐 {queueCount}개 중)
+        </p>
       </section>
 
+      {/* 3) RESULT INDICATOR */}
+      <div
+        key={`result-${pulse}`}
+        className="flex items-center gap-3 rounded-2xl px-4 py-3"
+        style={{
+          background: "var(--ink)",
+          color: "var(--paper)",
+          boxShadow: "var(--shadow-strong)",
+          animation: "heureumResultPulse 0.35s ease-out",
+        }}
+      >
+        <span
+          className="shrink-0 rounded-full px-2.5 py-1 text-caption font-bold"
+          style={{
+            background: "var(--tang)",
+            color: "var(--paper)",
+            letterSpacing: "0.2px",
+          }}
+        >
+          {tier.label}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div
+            className="text-meta"
+            style={{ opacity: 0.65, fontWeight: 500 }}
+          >
+            개당 {(Math.round(perCardMin * 10) / 10).toFixed(1)}분 · {tier.blurb}
+          </div>
+          <div
+            className="text-meta font-semibold"
+            style={{
+              fontVariantNumeric: "tabular-nums",
+              marginTop: 1,
+            }}
+          >
+            압축률 {Math.round(compression * 100)}%
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span
+            className="h-1.5 w-1.5 rounded-full"
+            style={{
+              background: "var(--tang)",
+              animation: "heureumPulse 1.4s infinite",
+            }}
+            aria-hidden
+          />
+          <span
+            className="text-caption font-bold uppercase tracking-[0.9px]"
+            style={{ color: "var(--tang)" }}
+          >
+            실시간
+          </span>
+        </div>
+      </div>
+
+      {/* 4) BOX 활용도 경고 (기존 로직 보존) */}
       {(() => {
-        const perCardMin = timeBox / Math.max(1, count);
-        if (perCardMin <= MAX_MIN_PER_CARD) return null;
-        const recommendedCount = Math.min(
-          Math.ceil(timeBox / MAX_MIN_PER_CARD),
+        const perCardMinVal = minutes / Math.max(1, count);
+        if (perCardMinVal <= MAX_MIN_PER_CARD) return null;
+        const recommendedC = Math.min(
+          Math.ceil(minutes / MAX_MIN_PER_CARD),
           CURATION_MAX_CONTENT_COUNT,
-          queueCount
+          queueCount,
         );
-        const recommendedTimeBox = count * MAX_MIN_PER_CARD;
+        const recommendedTb = count * MAX_MIN_PER_CARD;
         const utilization = Math.round(
-          ((count * MAX_MIN_PER_CARD) / timeBox) * 100
+          ((count * MAX_MIN_PER_CARD) / minutes) * 100,
         );
         return (
           <div className="space-y-1.5 rounded-2xl border border-divider bg-accent-bg-soft px-4 py-3">
@@ -426,11 +546,11 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
             <p className="text-meta text-text-secondary">
               추천: 콘텐츠를{" "}
               <strong className="font-semibold text-accent-fg">
-                {recommendedCount}개
+                {recommendedC}개
               </strong>
               로 늘리거나, 시간을{" "}
               <strong className="font-semibold text-accent-fg">
-                {recommendedTimeBox}분
+                {recommendedTb}분
               </strong>
               으로 줄여보세요.
             </p>
@@ -438,6 +558,33 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
         );
       })()}
 
+      {/* 5) CarriageRow 큐 미리보기 */}
+      {queuePreview.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-caption font-bold uppercase tracking-[0.9px] text-text-muted">
+            오늘의 큐 · 가장 오래된 순
+          </h2>
+          <ul className="space-y-2">
+            {queuePreview.map((keep) => (
+              <li key={keep.id}>
+                <CarriageRow
+                  url={keep.url}
+                  title={keep.title ?? getHostname(keep.url)}
+                  meta={
+                    keep.content_type === "youtube"
+                      ? "YouTube"
+                      : getHostname(keep.url)
+                  }
+                  compression={compression}
+                  pulse={pulse}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* 6) CTA */}
       <Button
         type="button"
         onClick={startCuration}
@@ -446,11 +593,22 @@ export function CurateForm({ savedRoutes, queueCount }: CurateFormProps) {
         size="lg"
         style={{ boxShadow: "var(--shadow-strong)" }}
       >
-        {isCurating ? "정거장 준비 중..." : "비우러 가기 →"}
+        <span className="flex-1 text-left">
+          {isCurating ? "정거장 준비 중..." : "비우러 가기 →"}
+        </span>
+        {!isCurating && (
+          <span
+            className="text-meta opacity-70"
+            style={{ fontVariantNumeric: "tabular-nums" }}
+          >
+            약 {minutes}분 · {count}개
+          </span>
+        )}
       </Button>
 
+      {/* 7) Empty state */}
       {queueCount === 0 && (
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-center text-meta text-text-muted">
           큐가 비어있어요. 먼저 Keep에 키핑해주세요.
         </p>
       )}
