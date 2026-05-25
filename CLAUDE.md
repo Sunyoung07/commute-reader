@@ -156,7 +156,7 @@ components/
   app/                  앱 도메인 컴포넌트
 
 lib/
-  llm/claude.ts                          Anthropic SDK 단일 클라이언트
+  llm/llm.ts                             OpenAI SDK 단일 클라이언트 (provider-agnostic 파일명)
   prompts/dynamic-compression.ts         압축률 prompt template + builder
   prompts/types.ts                       Prompt I/O 타입
   fetchers/jina.ts                       Jina Reader
@@ -191,7 +191,7 @@ docs/
 | 함수·변수 | camelCase | `buildUserPrompt` |
 | 타입·인터페이스 | PascalCase | `CurationItem` |
 | DB 테이블·컬럼 | snake_case | `curation_items` |
-| 환경변수 | UPPER_SNAKE_CASE | `ANTHROPIC_API_KEY` |
+| 환경변수 | UPPER_SNAKE_CASE | `OPENAI_API_KEY` |
 | 클라이언트 노출 env | `NEXT_PUBLIC_` prefix | `NEXT_PUBLIC_SUPABASE_URL` |
 
 ---

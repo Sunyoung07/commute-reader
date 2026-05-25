@@ -41,7 +41,7 @@ planning_doc: ../../01-plan/features/commute-reader-mvp.plan.md
 ### 1.1 Design Goals
 
 - **Wedge 보호**: 동적 압축률 prompt가 product의 심장 — template·iteration·검증 워크플로를 코드 구조의 1순위로.
-- **외부 API 일관성**: Claude/Jina/YouTube/Kakao 4종 외부 통합에 timeout·retry·error normalize 단일 어댑터로 처리.
+- **외부 API 일관성**: OpenAI/Jina/YouTube/Kakao 4종 외부 통합에 timeout·retry·error normalize 단일 어댑터로 처리.
 - **4일 안 동작 가능한 상태**: 어댑터·prompt 모듈은 분리하되, 그 외는 Next.js App Router 표준 흐름. boilerplate 최소.
 - **scope creep 차단**: Plan §2.2 Out of Scope + CLAUDE.md §2.1 NO-GO를 코드 구조 단계에서 강제 (V2 항목은 파일·폴더 자체 없음).
 - **콘텐츠 부채 청산 default**: Keep 한도(15) 도달 시 archive가 아닌 큐레이션 trigger가 UX 1순위.
@@ -49,7 +49,7 @@ planning_doc: ../../01-plan/features/commute-reader-mvp.plan.md
 ### 1.2 Design Principles
 
 - **단일 진실의 원천 (single source of truth)**: 외부 API당 한 어댑터, prompt당 한 template 파일.
-- **Server-only secret 격리**: Anthropic·Kakao·Supabase Service Role 키는 Server Component / API route / Server Action에만.
+- **Server-only secret 격리**: OpenAI·Kakao·Supabase Service Role 키는 Server Component / API route / Server Action에만.
 - **Server Component 우선**: 데이터 fetch는 SC, interaction은 Client Component. `'use client'` 남용 금지.
 - **CLAUDE.md 룰북 정렬**: 폴더 구조·네이밍·import 순서·환경변수 prefix 모두 CLAUDE.md §7·§8·§12를 single source.
 - **Wedge 회귀 방지**: prompt 변경 = `scripts/test-prompt.ts` fixture 검증 후 반영. 변경 흐름은 `docs/build-log.md`에 남김.
@@ -86,7 +86,7 @@ planning_doc: ../../01-plan/features/commute-reader-mvp.plan.md
         │ (chrome.storage     │ 외부 API
         │  토큰 공유)         ▼
 ┌─────────────────┐    ┌──────────────────────────────┐
-│ Chrome Extension│    │  Anthropic Claude            │
+│ Chrome Extension│    │  OpenAI (gpt-4o)             │
 │ MV3 (popup·bg)  │    │  Jina Reader                 │
 └─────────────────┘    │  YouTube transcript          │
                        │  Kakao Map (길찾기)          │
@@ -117,7 +117,7 @@ User clicks "지금 큐레이션 시작" (or 출퇴근 진입)
   → POST /api/curate { time_box_minutes, content_count, mode, route_id? }
     → keeps FIFO N개 선택
     → 각 keep의 본문 추출 병렬 (text→Jina, youtube→transcript)
-    → Claude 호출 (system + buildUserPrompt(contents, time_box))
+    → LLM 호출 (system + buildUserPrompt(contents, time_box))
     → curation_items INSERT
   → 응답: curation.id
   → /reader/{curation.id} 로 redirect
@@ -137,7 +137,7 @@ User opens reader
 
 | Component | Depends On | Purpose |
 |-----------|-----------|---------|
-| `app/api/curate` | `lib/llm/claude` + `lib/prompts/dynamic-compression` + `lib/fetchers/{jina,youtube}` + `lib/db/queries/{keeps,curations}` | 큐레이션 orchestration |
+| `app/api/curate` | `lib/llm/llm` + `lib/prompts/dynamic-compression` + `lib/fetchers/{jina,youtube}` + `lib/db/queries/{keeps,curations}` | 큐레이션 orchestration |
 | `app/api/routes` | `lib/fetchers/kakao-map` + `lib/db/queries/saved_routes` | 길찾기 시간 산출 + 즐겨찾기 |
 | `app/api/keep` | `lib/db/queries/keeps` + `lib/fetchers/jina` (title prefetch) | URL 키핑 |
 | `app/(auth)` | `lib/auth/nickname` + Supabase Auth client | 닉네임 ↔ dummy email 매핑 |
@@ -357,7 +357,7 @@ $$;
 | POST   | `/api/routes/duration` | 카카오맵 길찾기 — 좌표 두 개 → 분 | Auth |
 | POST   | `saveRouteAction(payload)` (Server Action) | 경로 즐겨찾기 저장 | Auth |
 | GET    | `getSavedRoutesAction()` (Server Action) | 즐겨찾기 목록 | Auth |
-| POST   | `/api/curate` | 큐레이션 생성 (FIFO N개 → Claude → curation_items) | Auth |
+| POST   | `/api/curate` | 큐레이션 생성 (FIFO N개 → LLM → curation_items) | Auth |
 | GET    | `/api/curate/:id` | 큐레이션 결과 조회 | Auth |
 | POST   | `markItemReadAction(itemId, status)` (Server Action) | 다 읽음/스킵 마킹 → keeps.status 업데이트 | Auth |
 
@@ -462,7 +462,7 @@ $$;
 1. queued keeps FIFO `content_count`개 SELECT (`order by created_at asc limit N`)
 2. 각 keep에 대해 본문 추출 병렬 (`Promise.all`): `text→jina(url)`, `youtube→youtubeTranscript(url)`
 3. 실패한 keep은 status='failed' 업데이트 후 큐레이션에서 제외 (남은 keep 수가 0이면 400 응답)
-4. `buildUserPrompt({contents, time_box_minutes})` 조립 — **내부에서 `getCompressionGuide(time_box_minutes, contents.length)`를 호출해 압축 가이드 한 줄을 user prompt에 inject** → Claude 호출
+4. `buildUserPrompt({contents, time_box_minutes})` 조립 — **내부에서 `getCompressionGuide(time_box_minutes, contents.length)`를 호출해 압축 가이드 한 줄을 user prompt에 inject** → LLM 호출 (OpenAI chat completions, `response_format: json_object`)
 5. 응답 JSON parse → curation + curation_items INSERT
 6. 응답 반환
 
@@ -619,7 +619,7 @@ $$;
 
 ### 6.2 외부 API 어댑터 에러 정책
 
-각 어댑터 (`lib/fetchers/*.ts`, `lib/llm/claude.ts`)에 공통 패턴:
+각 어댑터 (`lib/fetchers/*.ts`, `lib/llm/llm.ts`)에 공통 패턴:
 
 ```typescript
 async function withRetry<T>(fn: () => Promise<T>, opts: { timeout: number, retries?: number }) {
@@ -632,7 +632,7 @@ async function withRetry<T>(fn: () => Promise<T>, opts: { timeout: number, retri
 - Jina: timeout 5s, retries=1
 - Kakao: timeout 5s, retries=1
 - YouTube transcript: timeout 8s, retries=1
-- Claude: timeout 60s, retries=0 (재호출 비용 큼 — 사용자에게 즉시 노출)
+- OpenAI: timeout 60s, retries=0 (재호출 비용 큼 — 사용자에게 즉시 노출)
 
 ---
 
@@ -753,7 +753,7 @@ Presentation ──→ Application ──→ Infrastructure
 | `POST /api/curate`, `POST /api/keep` | Application | `app/api/*/route.ts` |
 | `Keep`, `Curation`, `SavedRoute` type | Domain | `lib/db/types.ts` |
 | `KEEP_QUEUE_HARD_LIMIT`, `KEEP_QUEUE_SOFT_WARN` | Domain | `lib/constants.ts` |
-| `claude.ts`, `jina.ts`, `youtube.ts`, `kakao-map.ts` | Infrastructure | `lib/llm/`, `lib/fetchers/` |
+| `llm.ts`, `jina.ts`, `youtube.ts`, `kakao-map.ts` | Infrastructure | `lib/llm/`, `lib/fetchers/` |
 | `supabase.ts (server/browser)`, `queries/*.ts` | Infrastructure | `lib/db/` |
 | `nickname.ts` (dummy email 매핑) | Infrastructure | `lib/auth/` |
 | `dynamic-compression.ts` (template + builder) | Infrastructure | `lib/prompts/` |
@@ -825,7 +825,7 @@ lib/
 ├── constants.ts                      (KEEP_QUEUE_HARD_LIMIT, SOFT_WARN, prompt anchors)
 ├── errors.ts                         (AppError class + error codes)
 ├── llm/
-│   └── claude.ts                     (Anthropic SDK + withRetry wrapper)
+│   └── llm.ts                        (OpenAI SDK + withRetry wrapper)
 ├── prompts/
 │   ├── dynamic-compression.ts        (system + buildUserPrompt + getCompressionGuide)
 │   └── types.ts
@@ -873,7 +873,7 @@ docs/
 2. **DB & Auth**: 마이그레이션 0001 적용 → `lib/db/supabase.ts` → `lib/auth/nickname.ts` → `app/(auth)/`
 3. **Keep**: `lib/db/queries/keeps.ts` → `app/api/keep/route.ts` → `app/(app)/keep/page.tsx` + components
 4. **Curate (코어)**:
-   - `lib/llm/claude.ts` + `lib/prompts/dynamic-compression.ts`
+   - `lib/llm/llm.ts` + `lib/prompts/dynamic-compression.ts`
    - `scripts/test-prompt.ts` 작성 → fixture 5종 콘솔 검증 (코드 반영 전 prompt 안정화)
    - `lib/fetchers/jina.ts`, `lib/fetchers/youtube.ts`
    - `lib/fetchers/kakao-map.ts` + `app/api/routes/duration/route.ts`
@@ -895,7 +895,7 @@ docs/
 | Foundation | `module-1` | create-next-app, shadcn, Supabase init, lib/constants/errors, env 셋업 | 20~30 |
 | Auth + DB | `module-2` | 마이그레이션 0001, supabase client, nickname 매핑, (auth) 라우트 + form | 30~40 |
 | Keep | `module-3` | keeps queries, /api/keep, /keep 페이지 + components + 한도 정책 | 30~40 |
-| Curate (코어) | `module-4` | claude/prompts/fetchers + test-prompt fixture 검증 + /api/curate + /curate UI | 50~70 |
+| Curate (코어) | `module-4` | llm/prompts/fetchers + test-prompt fixture 검증 + /api/curate + /curate UI | 50~70 |
 | Reader | `module-5` | /reader/[id] + components + markItemReadAction + end state | 25~35 |
 | Deploy + 수동검증 | `module-6` | Vercel 배포, env 설정, L3 시나리오 4종, 모바일 viewport | 20~30 |
 | Chrome Ext | `module-7` | extension/ MV3, popup, background, README 설치법 | 25~35 |

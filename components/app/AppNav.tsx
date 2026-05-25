@@ -7,8 +7,16 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const items = [
-  { href: "/keep", label: "Keep" },
-  { href: "/curate", label: "비우러 가기" },
+  {
+    href: "/keep",
+    label: "Keep",
+    activeClass: "bg-surface-card text-text-primary",
+  },
+  {
+    href: "/curate",
+    label: "비우러 가기",
+    activeClass: "bg-accent-bg-soft text-accent-fg",
+  },
 ] as const;
 
 export function AppNav() {
@@ -32,7 +40,7 @@ export function AppNav() {
             className={cn(
               "rounded-full px-4 py-1.5 text-meta transition-colors",
               isActive
-                ? "bg-surface-card font-semibold text-text-primary shadow-soft"
+                ? cn("font-semibold shadow-soft", item.activeClass)
                 : "text-text-muted hover:text-text-primary"
             )}
           >

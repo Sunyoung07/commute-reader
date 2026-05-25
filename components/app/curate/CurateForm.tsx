@@ -756,7 +756,7 @@ export function CurateForm({
           <Button
             type="button"
             onClick={startCuration}
-            disabled={isCurating || queueCount === 0}
+            disabled={!hasRoute || isCurating || queueCount === 0}
             className="h-14 w-full rounded-2xl px-5 text-base font-semibold"
             size="lg"
             style={{ boxShadow: "var(--shadow-strong)" }}
@@ -764,7 +764,7 @@ export function CurateForm({
             <span className="flex-1 text-left">
               {isCurating ? "정거장 준비 중..." : "비우러 가기 →"}
             </span>
-            {!isCurating && (
+            {hasRoute && !isCurating && (
               <span
                 className="text-meta font-medium opacity-75"
                 style={{ fontVariantNumeric: "tabular-nums" }}
