@@ -7,11 +7,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
+import { parseStationDisplay } from "@/lib/utils/parse-station";
+import {
+  normalizeLane,
+  laneShortLabel,
+} from "@/lib/utils/subway-colors";
 
 export type Place = {
   lat: number;
   lng: number;
   address: string;
+  placeName?: string;
+  roadAddress?: string;
+  categoryName?: string;
 };
 
 interface AddressAutocompleteProps {
@@ -137,25 +145,59 @@ export function AddressAutocomplete({
         autoComplete="off"
       />
       {open && (loading || results.length > 0) && (
-        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-md border bg-popover shadow-lg">
+        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-xl border border-divider bg-surface-card shadow-lg">
           {loading && results.length === 0 ? (
-            <div className="px-3 py-2 text-sm text-muted-foreground">
+            <div className="px-3 py-3 text-meta text-text-muted">
               검색 중...
             </div>
           ) : (
-            results.map((p, i) => (
-              <button
-                key={`${p.lat},${p.lng},${i}`}
-                type="button"
-                onClick={() => selectPlace(p)}
-                onMouseEnter={() => setHighlighted(i)}
-                className={`block w-full truncate px-3 py-2 text-left text-sm hover:bg-muted ${
-                  i === highlighted ? "bg-muted" : ""
-                }`}
-              >
-                {p.address}
-              </button>
-            ))
+            results.map((p, i) => {
+              const display = parseStationDisplay({
+                placeName: p.placeName,
+                categoryName: p.categoryName,
+                roadAddress: p.roadAddress,
+                fallbackAddress: p.address,
+              });
+              return (
+                <button
+                  key={`${p.lat},${p.lng},${i}`}
+                  type="button"
+                  onClick={() => selectPlace(p)}
+                  onMouseEnter={() => setHighlighted(i)}
+                  className={`flex w-full items-center gap-2 border-b border-divider px-3 py-2.5 text-left last:border-b-0 hover:bg-surface-base ${
+                    i === highlighted ? "bg-surface-base" : ""
+                  }`}
+                >
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="truncate text-body font-semibold text-text-primary">
+                      {display.name || p.address}
+                    </div>
+                    {display.address && (
+                      <div className="truncate text-meta text-text-muted">
+                        {display.address}
+                      </div>
+                    )}
+                  </div>
+                  {display.lines.length > 0 && (
+                    <div className="flex shrink-0 gap-1">
+                      {display.lines.slice(0, 3).map((rawLine) => {
+                        const lane = normalizeLane(rawLine);
+                        return (
+                          <span
+                            key={rawLine}
+                            className="inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-caption font-bold text-white"
+                            style={{ background: lane.color }}
+                            aria-hidden
+                          >
+                            {laneShortLabel(lane.name)}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+                </button>
+              );
+            })
           )}
         </div>
       )}

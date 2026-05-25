@@ -20,7 +20,13 @@ const KAKAO_KEYWORD_URL = "https://dapi.kakao.com/v2/local/search/keyword.json";
 export type Coordinates = {
   lat: number;
   lng: number;
+  /** 표시·저장용 합성 (예: "강남역 2호선 (서울 강남구 강남대로 396)") */
   address: string;
+  /** v1.13 — 자동완성 드롭다운 2행 + 노선 chip 분리 표시용. searchPlaces만 채움 */
+  placeName?: string;
+  roadAddress?: string;
+  /** category_name (예: "교통,수송 > 지하철,전철 > 수도권 2호선") */
+  categoryName?: string;
 };
 
 export type RouteResult = {
@@ -169,6 +175,7 @@ export async function searchPlaces(
         place_name?: string;
         address_name?: string;
         road_address_name?: string;
+        category_name?: string;
       }>;
     };
     return (json.documents ?? []).map((d) => ({
@@ -178,6 +185,9 @@ export async function searchPlaces(
         d.place_name && d.address_name
           ? `${d.place_name} (${d.address_name})`
           : d.place_name ?? d.road_address_name ?? d.address_name ?? trimmed,
+      placeName: d.place_name,
+      roadAddress: d.road_address_name ?? d.address_name,
+      categoryName: d.category_name,
     }));
   } catch (e) {
     const isAbort = e instanceof DOMException && e.name === "AbortError";
