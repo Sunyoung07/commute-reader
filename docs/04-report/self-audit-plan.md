@@ -1,15 +1,15 @@
 # Self-Audit Plan — 5 페르소나 + ODsay 도입 (PART 1)
 
-> **원본**: `~/.claude/plans/self-audit.md` PART 1
+> **원본**: self-audit plan PART 1
 > **이관 일자**: 2026-05-25
-> **목적**: plan workflow의 임시 파일이 아닌 영구 보존 — 리뷰어이 "검증 framework까지 제시"한 흔적으로 인용 가능.
+> **목적**: plan workflow의 임시 파일이 아닌 영구 보존 — 외부 리뷰어가 "검증 framework까지 제시"한 흔적으로 인용 가능.
 > **실행 결과**: `docs/04-report/self-audit-result.md` 참조 (P1·P2·P4 entry 작성됨, P3·P5 실측 대기).
 
 ---
 
 ## Context
 
-마감 2026-05-25 23:55까지 commute-reader-mvp (Heureum) 제출 전 종합 self-audit. 5 리뷰어/전문가 페르소나가 catch할 항목 + 미테스트 3 영역 검증 + 보강 우선순위.
+2026-05-25까지 commute-reader-mvp (Heureum) 종합 self-audit. 5 리뷰어/전문가 페르소나가 catch할 항목 + 미테스트 3 영역 검증 + 보강 우선순위.
 
 사용자 명시: README·One Pager 제외.
 
@@ -31,14 +31,14 @@
 - 실제 브라우저로 vercel URL 접속 / iPhone SE 시뮬·Lighthouse
 - 시연 계정 Supabase Auth 회원가입 / supabase SQL editor 직접
 - 카카오/네이버 지도 실제 결과 비교 / ODsay 가입
-- git push origin main / 공유
+- git push origin main
 
 ---
 
 ## 5 페르소나 catch 우선순위
 
-### P1 —   리뷰어
-" 공고 3 키워드(사용자 의미·기술 판단·의도 명확성)로 4일치 product 깊이를 30분에 채점"
+### P1 — 외부 리뷰어 (시니어 PO·테크 리드 시점)
+"산업 평가 3 키워드(사용자 의미·기술 판단·의도 명확성)로 4일치 product 깊이를 30분에 채점"
 
 1. 첫 한 화면 wedge 5초 안에 읽히나
 2. 4일치 흔적 진짜인가 (commit·build-log·prompt v0.1→v0.8)
@@ -152,7 +152,7 @@
 - 시연 계정 마련 + 9 URL 키핑
 - P3 devtools / P5 모바일 실측
 - 영역 A/B/C 결과 채우기
-- 최종 push + 공유
+- 최종 push
 
 ---
 
@@ -175,7 +175,7 @@
 
 ## §9 재고 옵션 (사용자 명시 제외 항목)
 
-- README·One Pager 작업 제외 명시. 단 P1 리뷰어 첫 진입점이라 catch 위험.
+- README·One Pager 작업 제외 명시. 단 P1 외부 리뷰어 첫 진입점이라 catch 위험.
 - **Option A** (그대로): fixture는 scripts/_fixtures만. catch 약함.
 - **Option B** (10분): README 마지막 "시연 계정·URL·재현 시나리오" 5줄 추가. catch율 ↑.
 
@@ -183,4 +183,4 @@
 
 ---
 
-> 이 plan은 PART 2 (v1.12 /curate 지하철 역 UI)로 이어집니다. plan 파일 `~/.claude/plans/self-audit.md`의 §12~ 참조.
+> 이 plan은 PART 2 (v1.12 /curate 지하철 역 UI)로 이어집니다.

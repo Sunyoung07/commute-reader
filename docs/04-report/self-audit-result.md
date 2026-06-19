@@ -1,6 +1,6 @@
 # Self-Audit 결과 (5 페르소나)
 
-> Plan: `~/.claude/plans/self-audit.md` (제출 전 self-audit + 5 페르소나)
+> self-audit + 5 페르소나
 > 진행: 2026-05-25
 > 보강 commit 범위: `f386a95` (error/not-found/viewport/failed_urls toast) + `6403505` (ODsay 길찾기 도입)
 
@@ -8,7 +8,7 @@
 
 | Persona | 주체 | Catch 항목 | Critical 발견 | 보강 적용 |
 |---|---|---|---|---|
-| P1  리뷰어 | 🤖 | (아래 P1 entry) | __ | __ |
+| P1 외부 리뷰어 | 🤖 | (아래 P1 entry) | __ | __ |
 | P2 시니어 엔지니어 | 🤖 | (아래 P2 entry) | error.tsx·viewport | ✅ v1.11 |
 | P3 디자이너 | 👤 | (브라우저 실측 필요) | __ | __ |
 | P4 PO | 🤖 | (아래 P4 entry) | per/card cap 명시 | ✅ alert 박스 |
@@ -16,7 +16,7 @@
 
 ---
 
-## Persona 1 —   리뷰어 (🤖, 코드/문서 기반)
+## Persona 1 — 외부 리뷰어 (🤖, 코드/문서 기반)
 
 진행 시간: 2026-05-25 (Step 3 cycle)
 
@@ -30,13 +30,13 @@
 | 5 | 에러 코드 8종 + 사용자 회복 동선 (EMPTY_QUEUE·KEEP_LIMIT_REACHED·EXTERNAL_API_TIMEOUT) | 강점 | `lib/errors.ts` | — | ✅ |
 | 6 | MOCK_LLM 분기 명시 (개발 비용 0, 배포 시 ANTHROPIC_API_KEY) | 강점 | `lib/llm/claude.ts` + CLAUDE.md §10 | — | ✅ |
 | 7 | ODsay 도입으로 wedge "이동 시간 자동 산출" 정체성 회복 + Haversine fallback 안전망 | 강점 | `lib/fetchers/odsay.ts` (v1.11) | — | ✅ |
-| 8 | self-audit 자체를 docs/04-report로 명문화 — 리뷰어에게 "검증 framework"까지 제시 | 강점 | `docs/04-report/self-audit-result.md` | — | ✅ |
+| 8 | self-audit 자체를 docs/04-report로 명문화 — 외부 리뷰어에게 "검증 framework"까지 제시 | 강점 | `docs/04-report/self-audit-result.md` | — | ✅ |
 | 9 | 시연 fixture 9 카테고리 + 시연 계정 가이드 | meta-strength | `scripts/_fixtures/` | 👤 계정 마련 | 진행 중 |
 
 ### 전반 인상
 - **강점**: 4일 안에 디자인 시스템 자체 구축 + Anchor v1.0~v1.11 의사결정 진화 + ODsay 도입으로 wedge 회복 + self-audit framework 자체 명문화. 단순 demo가 아닌 working system + 평가받을 framework까지 제공.
-- **약점**: README 첫 화면 정보 부족 (사용자 명시 제외 → §9 재고 필요). MOCK_LLM=false 실제 LLM 응답 검증은 리뷰어에게 위임 (vercel 환경변수 의도 명확화 필요).
-- **한 줄 평가**: "4일치 product 깊이 + 검증 framework까지" —  평가 시점에 즉시 cite 가능한 항목 다수.
+- **약점**: README 첫 화면 정보 부족 (사용자 명시 제외 → §9 재고 필요). MOCK_LLM=false 실제 LLM 응답 검증은 외부 리뷰어에게 위임 (vercel 환경변수 의도 명확화 필요).
+- **한 줄 평가**: "4일치 product 깊이 + 검증 framework까지" — 산업 평가 시점에 즉시 cite 가능한 항목 다수.
 
 ### Self-score
 - 의도 명확성: **8/10** (plan/design/build-log 일관·진화 로그 명확. README만 보강하면 9~10)
@@ -186,7 +186,7 @@
 
 ---
 
-## 최종 제출 전 10분 체크리스트 (👤)
+## 최종 점검 10분 체크리스트 (👤)
 
 - [ ] vercel URL 살아있고 5분 골든패스 OK
 - [ ] 시연 계정 (`demo-account.md`) 로그인 OK

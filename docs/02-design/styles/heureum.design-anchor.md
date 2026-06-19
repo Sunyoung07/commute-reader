@@ -1,7 +1,7 @@
 # Heureum Design Anchor — commute-reader-mvp
 
 > **출처**: claude.ai/design 핸드오프 번들 v3 (2026-05-23 작성, 2026-05-24 anchor 잠금)
-> **적용 범위**: V1 MVP (제출 마감 2026-05-25 23:55). V2 항목은 명시적으로 표시.
+> **적용 범위**: V1 MVP (2026-05-25 기준). V2 항목은 명시적으로 표시.
 > **목적**: 토큰·컴포넌트·카피·인터랙션을 한 곳에 못 박아 디자인 디벨롭과 미래 참조의 single source of truth.
 
 ---
@@ -69,7 +69,7 @@
 ```
 
 ### 5.3 V2 (skip 항목)
-- 4 multi-palette (citrus / coral / vivid) — Tweaks 패널은 시안용 데모,  과제 범위 밖
+- 4 multi-palette (citrus / coral / vivid) — Tweaks 패널은 시안용 데모, V1 범위 밖
 - **다크 모드** — light 우선, dark 토큰 정의는 해두되 UI 토글은 V2
 
 ### 5.4 shadcn 매핑 (globals.css에서 교체)
@@ -411,7 +411,7 @@ Layer 7. Style guide page   — /styles       (살아있는 카탈로그)
 
 ## 12. 출처 (Provenance)
 
-- **번들 위치**: `/tmp/design/test/` (claude.ai/design 핸드오프, 임시 디렉토리)
+- **번들 위치**: claude.ai/design 핸드오프 (로컬 임시 디렉토리)
 - **chat1.md** — 사용자 의도·iteration 기록 (3 라운드: v1 첫시안 → v2 6개 보완 → v3 세션설정 재설계)
 - **screens.jsx** (1155 lines) — 4 화면 React 구현 (SessionSetup / ReadingScreen / HomeScreen / DoneScreen)
 - **heureum-theme.jsx** (88 lines) — palette / mood / mode 시스템 정의
@@ -436,5 +436,5 @@ Layer 7. Style guide page   — /styles       (살아있는 카탈로그)
 | 2026-05-25 | v1.8 — 시안 매트릭스 점검 후 micro 갭 3건 보강: (1) ReaderProgress 시계 분 단위 → mm:ss 실시간 카운트다운 (client 컴포넌트 전환, setInterval 1초). (2) /keep KeepList 위 "전체 큐 · 가장 오래된 것부터" caption 추가. (3) ReaderEndScreen — 큐 변화 박스 아래 시안 §1099 "큐에 N개가 남아 있어요. 다음 출퇴근에 K개 정도 더?" 추천 (K = min(4, queueCountAfter)). |
 | 2026-05-25 | v1.9 — 핵심 가치 부합 보류 3건 해소: (1) Reader prompt 가이드 분기 v0.8 (Task #10) — 3~5분=TL;DR+핵심+인용, 5~7분=+섹션 헤더. wedge 기술적 심장 완성. (2) 무드 자동 caption (MoodLabel) — /curate·/keep 헤더에 시간대별 컨텍스트 (출근길/퇴근길/주말/시간). 시안 HEUREUM_MOODS 단순화 V1. (3) Reader 압축 strip — `curation_items.original_chars` 컬럼 추가 (migration 0002_body_chars.sql), curate orchestrator에서 본문 자수 저장, 카드 헤더에 "8,400자 → 2,100자 · 75%↓" tang-soft chip 표시. compressionStrip/formatChars 유틸. 기존 데이터 null fallback 안전. |
 | 2026-05-25 | v1.10 — 압축 strip UI 제거 (자수 기반 vs 시간 기반 충돌). ResultIndicator의 시간 기반 compression(compressionFromTime)과 카드 strip의 자수 기반(1-summary/original)이 다른 숫자로 표시되어 사용자 혼란 + LLM 약속 미지킴 시 거짓 숫자 위험. Reader 카드 헤더의 "N분 · 원문 ↗"이 시간 정보 충분 + ResultIndicator·CarriageRow·prose-heureum이 wedge 3중 시각화. DB 컬럼·migration·format-chars 유틸은 V2 가능성 위해 보존 (사용자가 supabase db push 이미 적용함). |
-| 2026-05-25 | v1.11 — 제출 전 self-audit (5 페르소나) 보강: (1) Step 0 ODsay 길찾기 도입 — Haversine 추정(±15분 오차) → 환승 포함 정확한 대중교통 시간(±2~3분), Haversine fallback 유지. wedge "이동 시간 자동 산출" 정체성 회복. (2) `app/error.tsx`·`not-found.tsx` 신규 — runtime 에러·404 한국어 fallback (white screen 회피). (3) viewport meta 명시 (iOS Safari focus zoom 회피). (4) failed_urls UI — 추출 실패 host 목록 toast 노출. 신규 4파일: lib/fetchers/odsay.ts, app/error.tsx, app/not-found.tsx. |
+| 2026-05-25 | v1.11 — self-audit (5 페르소나) 보강: (1) Step 0 ODsay 길찾기 도입 — Haversine 추정(±15분 오차) → 환승 포함 정확한 대중교통 시간(±2~3분), Haversine fallback 유지. wedge "이동 시간 자동 산출" 정체성 회복. (2) `app/error.tsx`·`not-found.tsx` 신규 — runtime 에러·404 한국어 fallback (white screen 회피). (3) viewport meta 명시 (iOS Safari focus zoom 회피). (4) failed_urls UI — 추출 실패 host 목록 toast 노출. 신규 4파일: lib/fetchers/odsay.ts, app/error.tsx, app/not-found.tsx. |
 | 2026-05-25 | v1.12 — /curate 지하철 역 한정 + 자주 가는 역 chip + 도보 숨김. (1) `searchPlaces`에 `categoryGroupCode` param 추가, AddressAutocomplete에 "SW8" 전달 → 카페·식당·POI 미노출, 역만. placeholder "역 이름 — 예: 강남역". (2) `saved_stations` 테이블 신규 (migration 0003). 큐레이션 실행 시 origin/destination 자동 upsert + use_count++. (3) StationChips 신규 — chip 1줄(최근 5개), 빈 input에 자동 채움. (4) RouteSegments에서 walk row 필터 (totalMinutes·환승 수는 도보 포함 합산 그대로). 신규 4파일: supabase/migrations/0003_saved_stations.sql, lib/db/queries/saved-stations.ts, components/app/curate/StationChips.tsx. ⚠️ 사용자 supabase db push 필요. |

@@ -107,4 +107,4 @@
 
 - **시각 카탈로그**: `/styles` (개발 서버에서)
 - **디자인 결정 anchor**: `docs/02-design/styles/heureum.design-anchor.md`
-- **시안 핸드오프**: `/tmp/design/test/` (임시)
+- **시안 핸드오프**: 로컬 임시 디렉토리

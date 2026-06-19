@@ -192,7 +192,7 @@ C·D·E 풀 응답은 길이상 별도 첨부 (이 문서 git history 또는 검
 - [x] [`prompt-wedge-time-box-matrix.md`](./prompt-wedge-time-box-matrix.md) v0.6 풀 재작성
 - [ ] `docs/build-log.md`에 module-4 Step 2 entry 추가 (v1→v2→v3→v6 iteration 흐름)
 - [ ] commit
-- [ ] module-8 다음 단계 (README · One Pager · 공유)
+- [ ] module-8 다음 단계 (README · One Pager 정리)
 
 ---
 

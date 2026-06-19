@@ -1,6 +1,6 @@
 # commute-reader-mvp
 
-평소 키핑한 콘텐츠를 출퇴근·이동 시점의 가용 시간에 맞춰 동적 압축률로 요약·소비하는 모바일 친화 서비스.  Product Engineer  과제 산출물.
+평소 키핑한 콘텐츠를 출퇴근·이동 시점의 가용 시간에 맞춰 동적 압축률로 요약·소비하는 모바일 친화 서비스.
 
 > 자세한 product spec은 `docs/01-plan/features/commute-reader-mvp.plan.md`, 기술 설계는 `docs/02-design/features/commute-reader-mvp.design.md` 참조.
 
@@ -75,4 +75,4 @@ docs/               PDCA 산출물 (plan / design / build-log)
 
 ## 라이선스
 
-비공개 ( 과제 산출물).
+All Rights Reserved.

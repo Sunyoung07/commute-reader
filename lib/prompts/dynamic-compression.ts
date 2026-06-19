@@ -4,6 +4,13 @@
 // Purpose: 시간 박스 X분 + 콘텐츠 N개 본문 → 압축률 분배 요약 N개
 // Inputs:  { contents: CurationContent[], time_box_minutes: number }
 // Output:  { items: CurationItemResult[] } — keep_id / url / title / summary_markdown / estimated_read_minutes / order_index
+// Version: 0.9 (2026-05-25) — v8→v9: OpenAI Structured Outputs (json_schema strict) 도입.
+//   smoke test 1차에서 GPT-4o가 자수 anchor 75% 이상 follow 실패 (20분×3개에서 합산 1,901자 = 13%).
+//   원인: GPT-4o의 instruction-follow가 자수 지시문에 약함 + estimated_read_minutes를 cap값(7)으로 무성의 박음.
+//   조치: response_format을 json_object→json_schema strict로 전환 + summary_markdown에 minLength 박음.
+//     strict mode는 length keyword를 enforce하진 않지만 GPT-4o의 schema-follow weight가 높아 자수 align↑.
+//     또한 strict=true가 schema 구조(필드명·type·required·additionalProperties) 전부 강제 →
+//     estimated_read_minutes 무성의 박는 패턴도 description 강조로 보정.
 // Version: 0.8 (2026-05-25) — v7→v8: 각 구간에 markdown 출력 구조 안내 추가.
 //   reader 카드의 prose-heureum이 blockquote(좌측 tang bar)/ol li::marker(tang)/h3 강조를 자동 매핑하므로,
 //   prompt가 markdown 문법으로 구조화하면 즉시 시각화. 분량 anchor·CHARS_PER_MIN은 변경 없음.
@@ -11,8 +18,8 @@
 //   - 3~5분: ### TL;DR + 핵심 3 (1./2./3.) + > 인용 1개
 //   - 5~7분: + ### 섹션 헤더로 흐름 분할
 // v0.7 (2026-05-24) — v6→v7: per/card 묵독 7분 cap 도입 (wedge upper bound). getCompressionGuide 3구간 단순화.
-// Last manual verification: 2026-05-24 (v6 시뮬레이션 + v7 cap 동작 추론). v0.8은 구조 안내만 추가라 별도 검증 없이 reader UI에서 즉시 확인 가능.
-// Known limits: 본문 8K tokens 초과 시 chunked 처리 필요 (V2). CLAUDE_MAX_TOKENS 16384는 v7 cap 후 max 5 cards × 5,250자 = 26,250자에 충분.
+// Last manual verification: v0.9는 smoke test 직후 측정 스크립트(`scripts/_measure-curation.mjs`)로 즉시 검증.
+// Known limits: 본문 8K tokens 초과 시 chunked 처리 필요 (V2). OPENAI_MAX_TOKENS 16384는 v7 cap 후 max 5 cards × 5,250자 = 26,250자에 충분.
 
 import { MAX_MIN_PER_CARD } from "@/lib/constants";
 import type { CurationContent } from "@/lib/llm/llm";
@@ -152,10 +159,87 @@ ${contentBlocks}
 
 검증 체크리스트 (출력 전 스스로 확인):
 1. items 배열에 ${count}개 모두 있나?
-2. **합산 summary_markdown 자수가 약 ${totalChars}자의 95~100% 범위인가?** (cap 적용 시 박스보다 적을 수 있음, 자수 target이 진짜 기준)
-3. 각 estimated_read_minutes = ceil(자수/${CHARS_PER_MIN}) 으로 계산했나? (DB integer 강제)
+2. **합산 summary_markdown 자수가 약 ${totalChars}자의 95~100% 범위인가?** (cap 적용 시 박스보다 적을 수 있음, 자수 target이 진짜 기준). schema의 minLength도 절대 하한선이며 위반 시 schema invalid.
+3. 각 estimated_read_minutes = ceil(자수/${CHARS_PER_MIN}) 으로 계산했나? (DB integer 강제) — 자수 기반 실측, cap값(${MAX_MIN_PER_CARD}) 무성의 박기 금지.
 4. **각 카드 estimated_read_minutes가 ${MAX_MIN_PER_CARD} 이하인가?** (per/card 7분 cap) 합산 ≤ ${totalMin}분.
 5. 각 summary_markdown 안에 원문 URL이 lock-in 되어 있나?
 6. 한국어로 출력했나?
 7. 원문에 없는 정보를 추가하지 않았나?`;
+}
+
+/**
+ * OpenAI Structured Outputs (json_schema strict) 용 schema builder.
+ * v0.9: GPT-4o의 자수 instruction follow 실패 보정.
+ *
+ * strict=true 모드는 다음을 강제:
+ *  - properties 필드명·type·required·additionalProperties=false (구조 일치)
+ *  - JSON.parse 보장 (refusal/truncation 외엔 schema 형태 보장)
+ *
+ * 다음은 strict=true도 enforce 안 함 (모델 의지 + schema-follow weight에 의존):
+ *  - minLength / maxLength / minimum / maximum
+ *  → 그래도 schema에 박으면 GPT-4o가 description+keyword를 함께 보고 self-align 시도.
+ *
+ * minLength 계산: per-card 분량 × CHARS_PER_MIN × 0.85 (안전마진 15%).
+ * 실제 target은 95~100%지만 schema 하한은 85%로 보수적 — false-positive 차단.
+ */
+export function buildResponseSchema(input: {
+  contents: CurationContent[];
+  time_box_minutes: number;
+}): Record<string, unknown> {
+  const count = input.contents.length;
+  const perCardMinRaw = input.time_box_minutes / Math.max(1, count);
+  const perCardMinFloat = Math.min(perCardMinRaw, MAX_MIN_PER_CARD);
+  const perCardChars = Math.round(perCardMinFloat * CHARS_PER_MIN);
+  const minChars = Math.max(300, Math.round(perCardChars * 0.85));
+
+  return {
+    type: "object",
+    properties: {
+      items: {
+        type: "array",
+        description: `각 입력 콘텐츠당 카드 1개. 총 ${count}개. 입력 순서 그대로 출력.`,
+        items: {
+          type: "object",
+          properties: {
+            keep_id: {
+              type: "string",
+              description: "입력 콘텐츠의 Keep ID 그대로 (변경·생성 금지)",
+            },
+            url: {
+              type: "string",
+              description: "입력 콘텐츠의 URL 그대로 (변경·생성 금지)",
+            },
+            title: {
+              type: "string",
+              description: "한국어 제목. 영문 원문이면 의역, 없으면 본문에서 생성.",
+            },
+            summary_markdown: {
+              type: "string",
+              minLength: minChars,
+              description: `한국어 markdown 요약. **자수 강제**: 카드당 약 ${perCardChars.toLocaleString()}자 (≈ ${perCardMinFloat.toFixed(1)}분 분량, 한국어 묵독 ${CHARS_PER_MIN}자/분 기준). 절대 하한 ${minChars.toLocaleString()}자 (= 85%), target 95~100%. 부족하면 본문 흐름 따라 더 깊이 있게 요약하세요. Compression Guide markdown 구조 준수, 원문 URL lock-in 필수, 원문에 없는 정보 금지.`,
+            },
+            estimated_read_minutes: {
+              type: "integer",
+              description: `**반드시 자수 기반 계산**: ceil(summary_markdown 문자열 길이 / ${CHARS_PER_MIN}). cap값(${MAX_MIN_PER_CARD}) 무성의 박기 금지. 최대 ${MAX_MIN_PER_CARD}.`,
+            },
+            order_index: {
+              type: "integer",
+              description: "0부터 시작하는 카드 순서 (입력 콘텐츠 순서대로 0,1,2,...)",
+            },
+          },
+          required: [
+            "keep_id",
+            "url",
+            "title",
+            "summary_markdown",
+            "estimated_read_minutes",
+            "order_index",
+          ],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["items"],
+    additionalProperties: false,
+  };
 }

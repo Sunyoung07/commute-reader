@@ -14,6 +14,7 @@ import { AppError } from "@/lib/errors";
 import {
   SYSTEM_PROMPT,
   buildUserPrompt,
+  buildResponseSchema,
 } from "@/lib/prompts/dynamic-compression";
 
 export type CurationContent = {
@@ -81,20 +82,37 @@ async function realApiCall(
 ): Promise<CurationLLMOutput> {
   const client = getClient();
   const userPrompt = buildUserPrompt(input);
+  const schema = buildResponseSchema(input);
 
-  // response_format: json_object — 응답을 100% JSON 문자열로 강제.
-  // system+user 양쪽에 "JSON" 단어 포함 (OpenAI JSON mode 요구사항, dynamic-compression.ts에서 충족).
+  // v0.9 (2026-05-25): json_object → json_schema strict 전환.
+  // GPT-4o 자수 instruction follow 보정 — summary_markdown.minLength + estimated_read_minutes description.
+  // strict=true: 구조 강제(필드명·type·required·additionalProperties). length는 enforce 안 됨이지만 schema-follow weight↑.
   const response = await client.chat.completions.create({
     model: OPENAI_MODEL_DEFAULT,
     max_completion_tokens: OPENAI_MAX_TOKENS,
-    response_format: { type: "json_object" },
+    response_format: {
+      type: "json_schema",
+      json_schema: {
+        name: "curation_output",
+        strict: true,
+        schema,
+      },
+    },
     messages: [
       { role: "system", content: SYSTEM_PROMPT },
       { role: "user", content: userPrompt },
     ],
   });
 
-  const text = response.choices[0]?.message?.content;
+  const choice = response.choices[0];
+  // strict mode에서 schema 위반 시 OpenAI가 refusal로 응답 가능
+  if (choice?.message?.refusal) {
+    throw new AppError(
+      "EXTERNAL_API_ERROR",
+      `LLM이 응답을 거부했어요: ${choice.message.refusal}`
+    );
+  }
+  const text = choice?.message?.content;
   if (!text) {
     throw new AppError("EXTERNAL_API_ERROR", "LLM 응답에 텍스트가 없어요.");
   }

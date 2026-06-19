@@ -882,7 +882,7 @@ docs/
 6. **Vercel 배포**: env vars 등록 → preview → production
 7. **수동 L3 시나리오 4종 검증** (브라우저 + 모바일 viewport)
 8. **크롬 확장**: `extension/` 작성 → unpacked 설치 시연 → README에 설치법 명시
-9. **README + build-log 정리** → 공유
+9. **README + build-log 정리**
 
 ### 11.3 Session Guide
 
@@ -899,7 +899,7 @@ docs/
 | Reader | `module-5` | /reader/[id] + components + markItemReadAction + end state | 25~35 |
 | Deploy + 수동검증 | `module-6` | Vercel 배포, env 설정, L3 시나리오 4종, 모바일 viewport | 20~30 |
 | Chrome Ext | `module-7` | extension/ MV3, popup, background, README 설치법 | 25~35 |
-| Docs + Submit | `module-8` | README, build-log 정리, 공유 | 15~20 |
+| Docs | `module-8` | README, build-log 정리 | 15~20 |
 
 #### Recommended Session Plan
 
@@ -910,7 +910,7 @@ docs/
 | Session 3 | Do | `--scope module-3,module-4` | 80~110 |
 | Session 4 | Do | `--scope module-5,module-6` | 45~65 |
 | Session 5 | Do | `--scope module-7,module-8` | 40~55 |
-| Session 6 | Check + 제출 | 전체 | 30~40 |
+| Session 6 | Check | 전체 | 30~40 |
 
 > **주의**: Curate (module-4)가 가장 큼. prompt fixture 검증에 시간 투자가 핵심. 코드 시작 전 콘솔 검증 30분이 디버깅 5시간을 막음.
 

@@ -83,7 +83,7 @@
 
 **구현 약속**: `lib/llm/claude.ts` 첫 라인에 `if (MOCK_LLM === 'true') return mockResponse(input);`. `ANTHROPIC_API_KEY`는 module-4까지 빈 채로 OK, 배포(module-6) 전 사용자가 채움 + 콘솔 크레딧 충전.
 
-**예상 비용**: 전체 과제 ~$2 미만. 본인·지인 검증·리뷰어 시연 포함.
+**예상 비용**: 전체 ~$2 미만. 본인·지인 검증·데모 포함.
 
 ---
 
@@ -162,7 +162,7 @@
 
 **아이디어**: 카카오맵 주소 검색·Haversine 추정 → **한국 지하철 노선·역·환승 그래프 기반 라우팅**으로 피봇. 사용자가 출발역/도착역 선택하면 Dijkstra로 "한 번에 가는지 / 환승 N회 / 총 M분" 정확 산출.
 
-**Why**: wedge ("출퇴근 = 지하철")와 정조준. 시간 추정 정확도 ↑. "환승 1번, 23분" 같은 명확한 결과로 데모·면접 임팩트 큼.
+**Why**: wedge ("출퇴근 = 지하철")와 정조준. 시간 추정 정확도 ↑. "환승 1번, 23분" 같은 명확한 결과로 데모 임팩트 큼.
 
 **검토 결과 (2026-05-22, D-3)**: 7~10시간 작업 → module-7 Chrome ext 또는 module-5 Reader 본격 UI 압박. 4일 안 trade-off가 명확해서 **V1 보류**.
 
@@ -266,9 +266,7 @@
 **산출물 / 작업**:
 - `middleware.ts` → `proxy.ts` rename + `proxy` 함수 export (Next.js 16+ 규약). dev에서 일시 stale browser error 있었으나 server 동작 정상.
 - GitHub private repo 생성 (`gh repo create commute-reader --private --source=. --remote=origin --push`)
-  - URL: <https://github.com/Sunyoung07/commute-reader>
-  - 라이선스: 비공개 (과제 안내문 "" 룰 준수)
-  - 리뷰어에게는 공유 시 GitHub 핸들 회신 요청 → collaborator 초대
+  - 라이선스: 비공개
 - Vercel project 생성 (사용자 웹에서 진행) + env vars 7개 등록:
   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
   - `KAKAO_REST_API_KEY`, `NEXT_PUBLIC_KAKAO_JS_KEY`
@@ -289,7 +287,7 @@
 
 **LLM 비용 정책 (CLAUDE.md §10) 적용 상태**:
 - production에 `MOCK_LLM=true`로 배포 — 라이브 사용자에게도 mock 응답 (실제 콘텐츠 요약 X)
-- 진짜 ANTHROPIC_API_KEY 채움 + MOCK_LLM=false 전환은 **module-8 제출 직전 smoke test에서**
+- 진짜 ANTHROPIC_API_KEY 채움 + MOCK_LLM=false 전환은 **module-8 마무리 직전 smoke test에서**
 
 **다음 (module-7 Chrome Ext or 컷 결정)**:
 - 현재 시간 남은 정도 보고 module-7 진입 또는 컷 (README에 V2 명시)
@@ -346,14 +344,14 @@
 **다음 (module-8 잔여)**:
 - README 최종 정리 (사용자 본인 작업)
 - One Pager 정리 (사용자 본인 작업)
-- 공유 (사용자 본인)
+- 최종 정리 (사용자 본인)
 
 ---
 
 ## 2026-05-24 · 디자인 디벨롭 kick-off (별 트랙)
 
 **의도**:
-module-1~7로 기능은 다 동작하지만 UI는 shadcn 무채색 디폴트 상태. 4일 과제의 리뷰어 핵심 기준이 "사용자에게 의미 있는 경험"이라 product 정체성이 한눈에 전달되는 UI 톤을 입혀야 함. module-8 (다른 세션의 prompt anchor 작업)과 병렬 트랙으로 디자인 디벨롭.
+module-1~7로 기능은 다 동작하지만 UI는 shadcn 무채색 디폴트 상태. 핵심 기준이 "사용자에게 의미 있는 경험"이라 product 정체성이 한눈에 전달되는 UI 톤을 입혀야 함. module-8 (다른 세션의 prompt anchor 작업)과 병렬 트랙으로 디자인 디벨롭.
 
 **접근**:
 1. claude.ai/design 핸드오프 번들로 디자인 시스템 정체성 외부 검증 (3 라운드 iteration)

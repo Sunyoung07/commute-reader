@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "fs";
 
 const env = Object.fromEntries(
-  readFileSync("/Users/sunyoungpark/Documents/GitHub/commute-reader/.env.local", "utf8")
+  readFileSync(new URL("../.env.local", import.meta.url), "utf8")
     .split("\n")
     .filter((l) => l && !l.startsWith("#") && l.includes("="))
     .map((l) => {

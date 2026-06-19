@@ -34,8 +34,8 @@ yarn-error.log*
 .env*
 !.env.example
 
-# bkit auto-generated runtime cache (PDCA state는 commit 대상이지만 runtime은 제외)
-.bkit/runtime/
+# bkit 내부 툴링 상태·로그 (repo에서 제외)
+.bkit/
 
 # Claude Code local settings (settings.local.json은 사용자별 환경이라 제외)
 .claude/settings.local.json
