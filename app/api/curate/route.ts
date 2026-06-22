@@ -16,11 +16,14 @@ import { upsertSavedStation } from "@/lib/db/queries/saved-stations";
 import { fetchJinaReader } from "@/lib/fetchers/jina";
 import { fetchYouTubeTranscript } from "@/lib/fetchers/youtube";
 import { callCurationLLM, type CurationContent } from "@/lib/llm/llm";
+import { cleanSummaryMarkdown } from "@/lib/utils/clean-summary";
+import { CHARS_PER_MIN } from "@/lib/prompts/dynamic-compression";
 import {
   CURATION_MAX_CONTENT_COUNT,
   CURATION_MAX_TIME_BOX,
   CURATION_MIN_CONTENT_COUNT,
   CURATION_MIN_TIME_BOX,
+  MAX_MIN_PER_CARD,
 } from "@/lib/constants";
 import { AppError, isAppError } from "@/lib/errors";
 
@@ -160,14 +163,23 @@ export async function POST(request: Request) {
 
     // curation_items INSERT
     await insertCurationItems(
-      llmResult.items.map((item, i) => ({
-        curation_id: curation.id,
-        keep_id: item.keep_id,
-        summary_markdown: item.summary_markdown,
-        estimated_read_minutes: item.estimated_read_minutes,
-        order_index: item.order_index ?? i,
-        original_chars: keepIdToBodyChars.get(item.keep_id) ?? null,
-      }))
+      llmResult.items.map((item, i) => {
+        // 인라인 원문 링크 스팸 제거 (Reader 헤더가 원문 링크 제공). LLM이 prompt 무시하고 반복 삽입하는 것 deterministic 정리.
+        const summary = cleanSummaryMarkdown(item.summary_markdown);
+        // estimated_read_minutes는 LLM(무성의 cap값 박기)이 아니라 정리된 자수로 코드가 계산. 7분 cap.
+        const estimated = Math.min(
+          MAX_MIN_PER_CARD,
+          Math.max(1, Math.ceil(summary.length / CHARS_PER_MIN))
+        );
+        return {
+          curation_id: curation.id,
+          keep_id: item.keep_id,
+          summary_markdown: summary,
+          estimated_read_minutes: estimated,
+          order_index: item.order_index ?? i,
+          original_chars: keepIdToBodyChars.get(item.keep_id) ?? null,
+        };
+      })
     );
 
     // 사용한 즐겨찾기 경로 touch
