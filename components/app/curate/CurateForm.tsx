@@ -14,6 +14,7 @@ import type { KeepRow, SavedStationRow } from "@/lib/db/types";
 import {
   CURATION_MAX_CONTENT_COUNT,
   MAX_MIN_PER_CARD,
+  RECOMMENDED_MIN_PER_CARD,
 } from "@/lib/constants";
 import { estimateTransitMinutes, haversineKm } from "@/lib/utils/distance";
 import {
@@ -22,6 +23,7 @@ import {
 } from "@/lib/utils/tier-from-time";
 import { getHostname } from "@/lib/utils/url";
 import { AddressAutocomplete } from "@/components/app/curate/AddressAutocomplete";
+import { CurationLoading } from "@/components/app/curate/CurationLoading";
 import { StationChips } from "@/components/app/curate/StationChips";
 import { AutoTimePill } from "@/components/app/heureum/AutoTimePill";
 import { CarriageRow } from "@/components/app/heureum/CarriageRow";
@@ -71,9 +73,11 @@ export function CurateForm({
 
   // 파생값
   const maxCount = Math.min(CURATION_MAX_CONTENT_COUNT, Math.max(1, queueCount));
+  // v0.13: 추천 갯수 = "카드당 목표 ~4분"(RECOMMENDED_MIN_PER_CARD) 기준 round.
+  // wedge "짧게·많이 비운다" 우선 — 13분→3개, 30분→8개(상한). 7분 cap은 상한 가드로만 동작.
   const recommendedCount = Math.min(
     maxCount,
-    Math.max(1, Math.round(minutes / 9)),
+    Math.max(1, Math.round(minutes / RECOMMENDED_MIN_PER_CARD)),
   );
   const isCountModified = count !== recommendedCount;
   const perCardSec = (minutes * 60) / Math.max(1, count);
@@ -749,7 +753,8 @@ export function CurateForm({
       <div
         className="pointer-events-none fixed inset-x-0 z-30 px-4"
         style={{
-          bottom: "max(env(safe-area-inset-bottom), 0.75rem)",
+          // 하단 탭바(높이 64px + safe-area) 위로 띄움 — 탭바가 FAB를 가리지 않도록.
+          bottom: "calc(64px + env(safe-area-inset-bottom) + 0.75rem)",
         }}
       >
         <div className="pointer-events-auto mx-auto max-w-md">
@@ -775,6 +780,9 @@ export function CurateForm({
           </Button>
         </div>
       </div>
+
+      {/* 큐레이션 생성 중 전체화면 로딩 — Heureum 흐르는 트랙 + 로테이팅 카피 */}
+      {isCurating && <CurationLoading minutes={minutes} count={count} />}
     </div>
   );
 }

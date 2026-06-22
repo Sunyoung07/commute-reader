@@ -66,8 +66,8 @@
   --text-headline: 1.4375rem; /* 23px — 카드 헤더 */
   --text-lead: 1.0625rem; /* 17px — TL;DR body */
   --text-body: 0.9375rem; /* 15px — 본문 */
-  --text-meta: 0.75rem; /* 12px — 보조 */
-  --text-caption: 0.625rem; /* 10px — uppercase caption */
+  --text-meta: 0.8125rem; /* 13px — 보조 (모바일 가독성 상향, 기존 12px) */
+  --text-caption: 0.6875rem; /* 11px — uppercase caption (기존 10px) */
 
   /* ─── Radius — 시안의 카드 16~22px 평균 ─── */
   --radius-sm: calc(var(--radius) * 0.6);
@@ -183,6 +183,65 @@
   }
   100% {
     background-color: transparent;
+  }
+}
+
+/* 큐레이션 로딩 오버레이 (흐르는 트랙 + playhead) */
+@keyframes heureumOverlayIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes heureumMsgIn {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes heureumTrackFlow {
+  0% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+.heureum-overlay-in {
+  animation: heureumOverlayIn var(--duration-pulse) var(--ease-out-soft);
+}
+.heureum-msg-in {
+  animation: heureumMsgIn 340ms var(--ease-out-soft);
+}
+.heureum-track-flow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--tang-soft),
+    transparent
+  );
+  animation: heureumTrackFlow 1.7s var(--ease-flow) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .heureum-overlay-in,
+  .heureum-msg-in {
+    animation: none;
+  }
+  .heureum-track-flow {
+    animation: none;
+    opacity: 0;
   }
 }
 

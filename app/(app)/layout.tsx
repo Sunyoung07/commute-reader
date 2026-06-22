@@ -41,12 +41,10 @@ export default async function AppLayout({
               </Button>
             </form>
           </div>
-          <div className="flex justify-center py-2">
-            <AppNav />
-          </div>
         </div>
       </header>
       <div className="mx-auto max-w-md px-4 py-6">{children}</div>
+      <AppNav />
     </div>
   );
 }
