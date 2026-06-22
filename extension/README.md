@@ -2,7 +2,7 @@
 
 현재 탭 URL을 commute reader 큐에 한 번에 추가하는 Chrome 확장 (Manifest V3).
 
-웹 앱: <https://commute-reader.vercel.app>
+웹 앱: <https://commute-reader-q.vercel.app>
 
 ## 설치 (개발자 모드 unpacked)
 
@@ -17,7 +17,7 @@
 
 ## 사용
 
-1. **웹 앱에 먼저 로그인** (<https://commute-reader.vercel.app/signin>)
+1. **웹 앱에 먼저 로그인** (<https://commute-reader-q.vercel.app/signin>)
    - 확장은 웹 앱 쿠키를 통해 인증 — 같은 브라우저에서 로그인된 상태여야 함
 2. 키핑하고 싶은 페이지 진입
 3. 우상단 확장 아이콘 클릭 → "Keep에 추가" 클릭
@@ -30,7 +30,7 @@
 |---|---|
 | `activeTab` | 현재 탭의 URL·제목 읽기 |
 | `storage` | (V2 토큰 기반 인증 대비) — 현재는 쿠키만 사용 |
-| `host_permissions: https://commute-reader.vercel.app/*` | 웹 앱 API 호출 |
+| `host_permissions: https://commute-reader-q.vercel.app/*` | 웹 앱 API 호출 |
 
 ## 트러블슈팅
 

@@ -31,7 +31,7 @@ function corsHeaders(request: Request): Record<string, string> {
   const origin = request.headers.get("origin") ?? "";
   const isExt = origin.startsWith("chrome-extension://");
   const isOwn =
-    origin === "https://commute-reader.vercel.app" ||
+    origin === "https://commute-reader-q.vercel.app" ||
     origin === "http://localhost:3001";
   const allow = isExt || isOwn ? origin : "";
   return {

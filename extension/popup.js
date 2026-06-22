@@ -2,7 +2,7 @@
 // 현재 탭 URL → POST /api/keep (Vercel cookie 자동 attach via credentials:include).
 // 인증은 사용자가 웹 앱에 로그인한 상태로 cookie 의존.
 
-const API_BASE = "https://commute-reader.vercel.app";
+const API_BASE = "https://commute-reader-q.vercel.app";
 
 const titleEl = document.getElementById("title");
 const urlEl = document.getElementById("url");

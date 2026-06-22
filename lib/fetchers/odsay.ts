@@ -150,7 +150,7 @@ export async function fetchOdsayRoute(input: {
   // ODsay 마이페이지 등록 URI와 정확히 일치해야 함 (포트 포함/제외 구분 주의).
   const referer =
     process.env.NODE_ENV === "production"
-      ? "https://commute-reader.vercel.app/"
+      ? "https://commute-reader-q.vercel.app/"
       : "http://localhost/";
 
   try {
