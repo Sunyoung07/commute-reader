@@ -13,7 +13,7 @@
 
 ## 준비 절차 (👤)
 
-1. https://commute-reader.vercel.app/signup → 닉네임만 입력 + 비밀번호 8자 → "흐름 시작하기 →"
+1. https://commute-reader-q.vercel.app/signup → 닉네임만 입력 + 비밀번호 8자 → "흐름 시작하기 →"
 2. 자동 로그인 → `/keep` 진입
 3. `curated-urls.md`의 9 URL 순서대로 paste → 각 키핑 확인 (title fetch 1~3초 후 큐 추가)
 4. 위 표의 `__채울_것__` 자리에 실제 닉네임·비밀번호 적기
@@ -21,7 +21,7 @@
 
 ## 시연 시 전달
 
-- 시연 URL: https://commute-reader.vercel.app
+- 시연 URL: https://commute-reader-q.vercel.app
 - 시연 계정 닉네임 / 비밀번호 (위 표)
 - README와 함께 명시
 
